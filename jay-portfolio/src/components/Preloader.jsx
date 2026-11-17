@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 
-const JAY_LETTERS = ['J', 'A', 'Y']
+const JAY_LETTERS = [
+  { char: 'J', rot: -12 },
+  { char: 'A', rot: 9 },
+  { char: 'Y', rot: -10 },
+]
 const PORTFOLIO_LETTERS = ['P', 'O', 'R', 'T', 'F', 'O', 'L', 'I', 'O']
 
 export default function Preloader({ onComplete }) {
   const [isVisible, setIsVisible] = useState(true)
   const overlayRef = useRef(null)
+  const backdropRef = useRef(null)
   const dotRef = useRef(null)
   const barRef = useRef(null)
   const markRef = useRef(null)
@@ -35,78 +40,93 @@ export default function Preloader({ onComplete }) {
     document.documentElement.style.overflow = 'hidden'
 
     const ctx = gsap.context(() => {
-      const jayChars = jayRef.current?.querySelectorAll('.preloader-char')
+      const jayChars = jayRef.current?.querySelectorAll('.preloader-jay-char')
       const portfolioChars =
-        portfolioRef.current?.querySelectorAll('.preloader-char')
+        portfolioRef.current?.querySelectorAll('.preloader-port-char')
 
       gsap.set(dotRef.current, { scale: 0, opacity: 0, y: 0 })
-      gsap.set(barRef.current, { scaleY: 0, opacity: 0, transformOrigin: 'bottom center' })
-      gsap.set(jayChars, { y: 36, opacity: 0, rotateX: -35 })
-      gsap.set(portfolioChars, { y: 32, opacity: 0, scale: 0.92 })
+      gsap.set(barRef.current, {
+        scaleY: 0,
+        opacity: 0,
+        transformOrigin: 'bottom center',
+      })
+
+      jayChars?.forEach((el, idx) => {
+        gsap.set(el, {
+          y: 50,
+          opacity: 0,
+          rotation: JAY_LETTERS[idx]?.rot || 0,
+        })
+      })
+
+      gsap.set(portfolioChars, {
+        y: 36,
+        opacity: 0,
+        scale: 0.94,
+      })
 
       const tl = gsap.timeline({
         onComplete: finish,
       })
 
-      // 1. Crisp white dot pops into the center
+      // 1. White dot pops in center → metallic exclamation bar springs up
       tl.to(dotRef.current, {
         scale: 1,
         opacity: 1,
-        duration: 0.28,
+        duration: 0.26,
         ease: 'back.out(2.2)',
       })
-        // 2. Metallic vertical bar springs up above the dot (!)
         .to(
           barRef.current,
           {
             scaleY: 1,
             opacity: 1,
-            duration: 0.3,
+            duration: 0.28,
             ease: 'back.out(1.8)',
           },
-          '-=0.05'
+          '-=0.04'
         )
-        // 3. Dot bounces & exclamation mark clears as "JAY" springs in
+        // 2. Kinetic tilted bounce builds "JAY"
         .to(dotRef.current, {
-          y: -14,
-          duration: 0.16,
+          y: -16,
+          duration: 0.14,
           ease: 'power2.out',
         })
         .to(dotRef.current, {
           y: 0,
-          duration: 0.18,
+          duration: 0.16,
           ease: 'bounce.out',
         })
         .to(
           markRef.current,
           {
-            scale: 0.7,
+            scale: 0.72,
             opacity: 0,
-            duration: 0.22,
+            duration: 0.2,
             ease: 'power2.in',
           },
-          '-=0.08'
+          '-=0.06'
         )
         .to(
           jayChars,
           {
             y: 0,
             opacity: 1,
-            rotateX: 0,
-            duration: 0.35,
-            stagger: 0.06,
-            ease: 'back.out(1.6)',
+            rotation: 0,
+            duration: 0.42,
+            stagger: 0.065,
+            ease: 'back.out(1.7)',
           },
-          '-=0.1'
+          '-=0.08'
         )
-        // Brief pause on JAY, then cross-morph into PORTFOLIO
+        // 3. Cross-morph into full hero-width "PORTFOLIO"
         .to(jayChars, {
-          y: -28,
+          y: -36,
           opacity: 0,
-          duration: 0.25,
+          duration: 0.24,
           stagger: 0.03,
           ease: 'power2.in',
-          delay: 0.32,
+          delay: 0.28,
         })
         .to(
           portfolioChars,
@@ -114,19 +134,40 @@ export default function Preloader({ onComplete }) {
             y: 0,
             opacity: 1,
             scale: 1,
-            duration: 0.36,
-            stagger: 0.03,
+            duration: 0.38,
+            stagger: 0.025,
             ease: 'power3.out',
+          },
+          '-=0.12'
+        )
+        // 4. Glide PORTFOLIO downward toward Hero lower-third while fading backdrop
+        .to(
+          portfolioRef.current,
+          {
+            y: '24vh',
+            duration: 0.65,
+            ease: 'power3.inOut',
+            delay: 0.22,
+          }
+        )
+        .to(
+          backdropRef.current,
+          {
+            opacity: 0,
+            duration: 0.55,
+            ease: 'power2.out',
+          },
+          '-=0.52'
+        )
+        .to(
+          portfolioRef.current,
+          {
+            opacity: 0,
+            duration: 0.18,
+            ease: 'power1.out',
           },
           '-=0.14'
         )
-        // 4. Slide overlay up to reveal Hero
-        .to(overlayRef.current, {
-          yPercent: -100,
-          duration: 0.7,
-          ease: 'power3.inOut',
-          delay: 0.22,
-        })
     }, overlayRef)
 
     return () => {
@@ -141,26 +182,27 @@ export default function Preloader({ onComplete }) {
     <div
       ref={overlayRef}
       aria-hidden="true"
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#050505]"
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden"
     >
-      {/* Subtle centered radial spotlight */}
+      {/* Fading dark backdrop */}
       <div
-        className="pointer-events-none absolute inset-0"
+        ref={backdropRef}
+        className="absolute inset-0 bg-[#050505]"
         style={{
-          background:
+          backgroundImage:
             'radial-gradient(circle at 50% 50%, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.02) 30%, rgba(5,5,5,0) 65%)',
         }}
       />
 
-      <div className="relative flex h-32 w-full items-center justify-center px-6">
-        {/* Kinetic exclamation mark (!): bar + bouncing dot */}
+      <div className="relative flex w-full items-center justify-center px-4">
+        {/* Kinetic exclamation mark (!) */}
         <div
           ref={markRef}
-          className="absolute flex flex-col items-center justify-center gap-2.5"
+          className="absolute flex flex-col items-center justify-center gap-3"
         >
           <div
             ref={barRef}
-            className="h-12 w-2.5 rounded-full"
+            className="h-14 w-3 rounded-full"
             style={{
               background:
                 'linear-gradient(180deg, #ffffff 0%, #c8cfd8 55%, #5b6472 100%)',
@@ -168,34 +210,36 @@ export default function Preloader({ onComplete }) {
           />
           <div
             ref={dotRef}
-            className="h-3 w-3 rounded-full bg-white shadow-[0_0_16px_rgba(255,255,255,0.65)]"
+            className="h-3.5 w-3.5 rounded-full bg-white shadow-[0_0_18px_rgba(255,255,255,0.7)]"
           />
         </div>
 
-        {/* JAY wordmark */}
+        {/* Hero-scale JAY */}
         <div
           ref={jayRef}
-          className="absolute flex items-center justify-center gap-1.5 sm:gap-2"
+          className="absolute flex items-center justify-center gap-1 sm:gap-2"
         >
-          {JAY_LETTERS.map((char, idx) => (
+          {JAY_LETTERS.map((item, idx) => (
             <span
               key={`jay-${idx}`}
-              className="preloader-char text-metallic font-sans text-5xl font-extrabold uppercase tracking-tighter sm:text-7xl"
+              className="preloader-jay-char text-metallic font-sans font-extrabold uppercase tracking-tighter leading-[0.88]"
+              style={{ fontSize: 'clamp(4.5rem, 15vw, 14rem)' }}
             >
-              {char}
+              {item.char}
             </span>
           ))}
         </div>
 
-        {/* PORTFOLIO wordmark */}
+        {/* Hero-scale PORTFOLIO */}
         <div
           ref={portfolioRef}
-          className="absolute flex items-center justify-center gap-0.5 sm:gap-1"
+          className="flex items-center justify-center text-center"
         >
           {PORTFOLIO_LETTERS.map((char, idx) => (
             <span
               key={`port-${idx}`}
-              className="preloader-char text-metallic font-sans text-4xl font-extrabold uppercase tracking-tighter sm:text-6xl md:text-7xl"
+              className="preloader-port-char text-metallic inline-block font-sans font-extrabold uppercase tracking-tighter leading-[0.88]"
+              style={{ fontSize: 'clamp(4.5rem, 15vw, 14rem)' }}
             >
               {char}
             </span>
