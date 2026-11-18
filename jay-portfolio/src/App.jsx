@@ -6,18 +6,13 @@ import Hero from './components/Hero'
 import IntroSection from './components/IntroSection'
 import Navbar from './components/Navbar'
 import Preloader from './components/Preloader'
+import ProjectsSection from './components/ProjectsSection'
 import ServicesAccordion from './components/ServicesAccordion'
 import TechMarquee from './components/TechMarquee'
 
 gsap.registerPlugin(ScrollTrigger)
 
 const placeholderSections = [
-  {
-    id: 'projects',
-    index: '03',
-    label: 'SELECTED PROJECTS',
-    note: 'Day 4: Flagship AI & full-stack showcase with device mockups.',
-  },
   {
     id: 'lab',
     index: '04',
@@ -90,8 +85,9 @@ export default function App() {
         <IntroSection />
         <TechMarquee />
         <ServicesAccordion lenisRef={lenisRef} />
+        <ProjectsSection />
 
-        {/* Placeholder Sections for Days 4–6 */}
+        {/* Placeholder Sections for Days 5–6 */}
         {placeholderSections.map((section) => (
           <section
             key={section.id}
