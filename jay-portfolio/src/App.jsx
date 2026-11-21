@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
+import BreakoutGame from './components/BreakoutGame'
+import ContactSection from './components/ContactSection'
 import Hero from './components/Hero'
 import IntroSection from './components/IntroSection'
 import LabShelf from './components/LabShelf'
@@ -12,15 +14,6 @@ import ServicesAccordion from './components/ServicesAccordion'
 import TechMarquee from './components/TechMarquee'
 
 gsap.registerPlugin(ScrollTrigger)
-
-const placeholderSections = [
-  {
-    id: 'contact',
-    index: '05',
-    label: 'CONTACT',
-    note: 'Day 6: Ambient canvas smoke & direct links.',
-  },
-]
 
 export default function App() {
   const lenisRef = useRef(null)
@@ -82,27 +75,8 @@ export default function App() {
         <ServicesAccordion lenisRef={lenisRef} />
         <ProjectsSection />
         <LabShelf />
-
-        {/* Placeholder Section for Day 6 */}
-        {placeholderSections.map((section) => (
-          <section
-            key={section.id}
-            id={section.id}
-            className="flex min-h-screen flex-col justify-center border-b border-[#1f1f1f] px-6 py-20 lg:px-10"
-          >
-            <div className="mx-auto w-full max-w-7xl rounded-2xl border border-[#1f1f1f] bg-[#0f0f0f] p-8 sm:p-12">
-              <span className="font-mono text-xs uppercase tracking-[0.25em] text-[#8a8f98]">
-                {section.index} / {section.id.toUpperCase()}
-              </span>
-              <h2 className="text-metallic mt-4 font-sans text-3xl font-extrabold uppercase tracking-tight sm:text-5xl">
-                {section.label}
-              </h2>
-              <p className="mt-4 max-w-xl font-mono text-xs tracking-wider text-[#8a8f98] sm:text-sm">
-                {section.note}
-              </p>
-            </div>
-          </section>
-        ))}
+        <BreakoutGame />
+        <ContactSection lenisRef={lenisRef} />
       </main>
     </div>
   )
