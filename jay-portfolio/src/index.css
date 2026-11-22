@@ -38,6 +38,12 @@
   -webkit-text-fill-color: transparent;
 }
 
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #d2cabf;
+  outline-offset: 2px;
+}
+
 /* Custom dark scrollbar */
 ::-webkit-scrollbar {
   width: 8px;

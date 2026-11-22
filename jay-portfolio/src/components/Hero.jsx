@@ -426,7 +426,7 @@ export default function Hero({ lenisRef, isReady }) {
     }
 
     const tick = (now) => {
-      if (disposed || !isInView) {
+      if (disposed || !isInView || document.hidden) {
         rafId = null
         return
       }
@@ -439,7 +439,7 @@ export default function Hero({ lenisRef, isReady }) {
         renderFrame(false, performance.now())
         return
       }
-      if (rafId === null && isInView && !disposed) {
+      if (rafId === null && isInView && !document.hidden && !disposed) {
         rafId = window.requestAnimationFrame(tick)
       }
     }
@@ -510,11 +510,20 @@ export default function Hero({ lenisRef, isReady }) {
     )
     observer.observe(section)
 
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopLoop()
+      } else if (isInView) {
+        startLoop()
+      }
+    }
+
     canvas.addEventListener('pointermove', handlePointerMove)
     canvas.addEventListener('pointerleave', handlePointerLeave)
     canvas.addEventListener('touchmove', handleTouchMove, { passive: true })
     canvas.addEventListener('touchend', handlePointerLeave)
     window.addEventListener('resize', handleResize)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
 
     return () => {
       disposed = true
@@ -526,6 +535,7 @@ export default function Hero({ lenisRef, isReady }) {
       canvas.removeEventListener('touchmove', handleTouchMove)
       canvas.removeEventListener('touchend', handlePointerLeave)
       window.removeEventListener('resize', handleResize)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
   }, [])
 

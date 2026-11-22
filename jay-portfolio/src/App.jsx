@@ -63,6 +63,18 @@ export default function App() {
     }
   }, [preloaderDone])
 
+  useEffect(() => {
+    let mounted = true
+    document.fonts?.ready.then(() => {
+      if (mounted) {
+        ScrollTrigger.refresh()
+      }
+    })
+    return () => {
+      mounted = false
+    }
+  }, [])
+
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-[#050505] text-white">
       <Preloader onComplete={handlePreloaderComplete} />

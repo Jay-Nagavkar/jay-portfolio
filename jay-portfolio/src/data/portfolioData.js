@@ -10,9 +10,8 @@ export const profile = {
   email: "jay.nagavkar@gmail.com",
   phone: "+91 9321922832",
   github: "https://github.com/Jay-Nagavkar",
-  linkedin: "https://linkedin.com/in/", // update with profile slug later
-  leetcode: "https://leetcode.com/", // update with profile slug later
-  clientSite: "https://pvnp-eng.com",
+  linkedin: "https://www.linkedin.com/in/jay-nagavkar-6b9546233/",
+  leetcode: "https://leetcode.com/u/eMOtdImI85/",
 };
 
 export const navLinks = [
@@ -236,22 +235,23 @@ export const projects = [
   },
   {
     index: "04",
-    title: "TREKKING & pvnp-eng",
-    subtitle: "Full-Stack Platform & Client Web Delivery",
+    title: "TREKKING management",
+    subtitle: "Full-Stack IITM Trekking Platform",
     mockupType: "laptop",
-    metrics: "Werkzeug RBAC • SQLAlchemy ORM • Live SEO Deployment",
+    metrics: "Werkzeug RBAC • SQLAlchemy ORM • Itinerary & Booking Engine",
     stack: [
       "Python",
       "Flask",
       "SQLAlchemy",
-      "Hostinger AI",
-      "SEO",
-      "DNS",
+      "SQLite",
+      "Jinja2",
+      "HTML5",
+      "CSS3",
     ],
     description:
-      "Full-stack IIT Madras trekking management platform with role-based authentication and itinerary bookings, alongside the live corporate engineering site pvnp-eng.com.",
+      "Full-stack IIT Madras trekking management platform with role-based authentication, trail catalog management, and end-to-end itinerary booking workflows.",
     githubUrl: "https://github.com/Jay-Nagavkar",
-    liveUrl: "https://pvnp-eng.com",
+    liveUrl: "",
   },
 ];
 
