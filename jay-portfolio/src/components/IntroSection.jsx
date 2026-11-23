@@ -84,10 +84,10 @@ export default function IntroSection() {
       <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
         {/* Left (5 cols) — Eyebrow + Massive Intro Title */}
         <div className="lg:col-span-5">
-          <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-[#8a8f98]">
+          <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-[#a8aeb8]">
             ABOUT ME
           </p>
-          <h2 className="text-metallic font-sans text-7xl font-extrabold tracking-tighter leading-none sm:text-8xl md:text-9xl">
+          <h2 className="text-metallic font-display text-7xl font-black tracking-tighter leading-none sm:text-8xl md:text-9xl">
             Intro
           </h2>
         </div>
@@ -117,7 +117,7 @@ export default function IntroSection() {
       <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left (7 cols) — Experience */}
         <div className="rounded-2xl border border-[#1f1f1f] bg-[#0f0f0f] p-6 md:p-8 lg:col-span-7">
-          <p className="mb-6 font-mono text-xs uppercase tracking-[0.2em] text-[#8a8f98]">
+          <p className="mb-6 font-mono text-xs uppercase tracking-[0.2em] text-[#a8aeb8]">
             EXPERIENCE
           </p>
           <div className="space-y-6">
@@ -130,14 +130,14 @@ export default function IntroSection() {
                   <h3 className="font-sans text-base font-bold text-white sm:text-lg">
                     {item.role}
                   </h3>
-                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#8a8f98]">
+                  <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#a8aeb8]">
                     {item.period}
                   </span>
                 </div>
-                <p className="mt-0.5 font-mono text-xs uppercase tracking-[0.14em] text-white/75">
+                <p className="mt-0.5 font-mono text-xs uppercase tracking-[0.14em] text-white/80">
                   {item.company}
                 </p>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#8a8f98]">
+                <p className="mt-2.5 text-[15px] leading-relaxed text-[#a8aeb8] sm:text-base">
                   {item.description}
                 </p>
               </div>
@@ -148,7 +148,7 @@ export default function IntroSection() {
         {/* Right (5 cols) — Education & Metric Badges */}
         <div className="flex flex-col justify-between rounded-2xl border border-[#1f1f1f] bg-[#0f0f0f] p-6 md:p-8 lg:col-span-5">
           <div>
-            <p className="mb-6 font-mono text-xs uppercase tracking-[0.2em] text-[#8a8f98]">
+            <p className="mb-6 font-mono text-xs uppercase tracking-[0.2em] text-[#a8aeb8]">
               EDUCATION
             </p>
             <div className="space-y-6">
@@ -160,13 +160,13 @@ export default function IntroSection() {
                   <h3 className="font-sans text-base font-bold text-white">
                     {edu.degree}
                   </h3>
-                  <p className="mt-1 text-sm leading-relaxed text-[#8a8f98]">
+                  <p className="mt-1 text-[15px] leading-relaxed text-[#a8aeb8] sm:text-base">
                     {edu.institution}
                   </p>
-                  <div className="mt-2.5 flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.15em] text-white/75">
+                  <div className="mt-2.5 flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-[0.15em] text-white/80">
                     <span>{edu.meta}</span>
-                    <span className="text-[#8a8f98]">&bull;</span>
-                    <span className="text-[#8a8f98]">{edu.period}</span>
+                    <span className="text-[#a8aeb8]">&bull;</span>
+                    <span className="text-[#a8aeb8]">{edu.period}</span>
                   </div>
                 </div>
               ))}
@@ -178,7 +178,7 @@ export default function IntroSection() {
             {METRIC_BADGES.map((badge) => (
               <span
                 key={badge}
-                className="rounded-full border border-[#1f1f1f] bg-[#050505] px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.15em] text-white/85"
+                className="rounded-full border border-[#1f1f1f] bg-[#050505] px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.15em] text-white/85"
               >
                 {badge}
               </span>

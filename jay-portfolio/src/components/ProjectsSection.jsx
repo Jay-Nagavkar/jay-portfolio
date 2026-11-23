@@ -29,13 +29,11 @@ function GithubIcon({ className = 'h-3.5 w-3.5' }) {
 function PhoneFrame({ children }) {
   return (
     <div className="relative mx-auto w-[210px] sm:w-[232px] rounded-[2.2rem] border border-[#2f333b] bg-gradient-to-b from-[#252830] via-[#121316] to-[#0a0a0c] p-2 shadow-[0_28px_60px_rgba(0,0,0,0.85)] transition-transform duration-500 ease-out group-hover:scale-[1.02]">
-      {/* Side button accents */}
       <div className="absolute -left-[2px] top-20 h-7 w-[2px] rounded-l bg-[#3a3f4a]" />
       <div className="absolute -right-[2px] top-24 h-10 w-[2px] rounded-r bg-[#3a3f4a]" />
 
-      <div className="relative aspect-[9/18.5] w-full overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#07080a] p-3 flex flex-col justify-between">
-        {/* Dynamic Island */}
-        <div className="mx-auto mb-2 h-4 w-16 rounded-full bg-black border border-white/10 flex items-center justify-end px-1.5">
+      <div className="relative flex aspect-[9/18.5] w-full flex-col justify-between overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#07080a] p-3">
+        <div className="mx-auto mb-2 flex h-4 w-16 items-center justify-end rounded-full border border-white/10 bg-black px-1.5">
           <span className="h-1.5 w-1.5 rounded-full bg-[#1d2939]" />
         </div>
         {children}
@@ -47,42 +45,135 @@ function PhoneFrame({ children }) {
 function LaptopFrame({ children }) {
   return (
     <div className="relative mx-auto w-full max-w-[430px] transition-transform duration-500 ease-out group-hover:scale-[1.02]">
-      {/* Lid / Screen */}
       <div className="rounded-t-2xl border border-[#2d3139] bg-gradient-to-b from-[#20232a] to-[#0f1014] p-2.5 pb-3 shadow-[0_24px_60px_rgba(0,0,0,0.85)]">
-        {/* Camera dot */}
         <div className="mx-auto mb-1.5 h-1.5 w-1.5 rounded-full bg-[#383e4a]" />
         <div className="aspect-[16/10] w-full overflow-hidden rounded-lg border border-white/10 bg-[#08090c]">
           {children}
         </div>
       </div>
-      {/* Metallic Base */}
-      <div className="relative mx-auto h-3 w-[106%] -ml-[3%] rounded-b-xl border-x border-b border-[#2e323a] bg-gradient-to-b from-[#3b404b] via-[#1c1e24] to-[#0d0e11]">
+      <div className="relative -ml-[3%] mx-auto h-3 w-[106%] rounded-b-xl border-x border-b border-[#2e323a] bg-gradient-to-b from-[#3b404b] via-[#1c1e24] to-[#0d0e11]">
         <div className="mx-auto h-1 w-14 rounded-b bg-[#0b0c0e]" />
       </div>
-      {/* Subtle dark reflection */}
       <div className="mx-auto mt-1 h-3 w-[85%] rounded-full bg-white/[0.03] blur-md" />
     </div>
   )
 }
 
-function ProjectMockup({ index }) {
+function StudioStage({ children, reducedMotion }) {
+  const stageRef = useRef(null)
+
+  const handlePointerMove = (e) => {
+    if (reducedMotion || e.pointerType !== 'mouse') return
+    const el = stageRef.current
+    if (!el) return
+
+    const rect = el.getBoundingClientRect()
+    const x = e.clientX - rect.left
+    const y = e.clientY - rect.top
+    const px = x / rect.width - 0.5
+    const py = y / rect.height - 0.5
+
+    el.style.setProperty('--rx', `${(-py * 12).toFixed(2)}deg`)
+    el.style.setProperty('--ry', `${(px * 12).toFixed(2)}deg`)
+    el.style.setProperty('--mx', `${x.toFixed(1)}px`)
+    el.style.setProperty('--my', `${y.toFixed(1)}px`)
+  }
+
+  const handlePointerLeave = () => {
+    const el = stageRef.current
+    if (!el) return
+    el.style.setProperty('--rx', '0deg')
+    el.style.setProperty('--ry', '0deg')
+  }
+
+  return (
+    <div
+      ref={stageRef}
+      data-cursor="PREVIEW"
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      style={{
+        perspective: '1000px',
+        transform:
+          'perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))',
+      }}
+      className="group relative flex aspect-[16/11] w-full items-center justify-center overflow-hidden rounded-2xl border border-[#1a1a1a] bg-[#0b0b0b] p-6 transition-transform duration-300 ease-out will-change-transform md:p-10"
+    >
+      {/* Radial Studio Spotlight */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 45%, rgba(255,255,255,0.08), transparent 65%)',
+        }}
+      />
+
+      {/* Cursor Glass Sheen Overlay */}
+      {!reducedMotion && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          style={{
+            background:
+              'radial-gradient(400px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.10), transparent 60%)',
+          }}
+        />
+      )}
+
+      <div className="relative z-10 w-full">{children}</div>
+    </div>
+  )
+}
+
+function ProjectMockup({ index, isActive }) {
+  const [repCount, setRepCount] = useState(14)
+  const [fpsValue, setFpsValue] = useState('31.4')
+
+  useEffect(() => {
+    if (!isActive || index !== '01') return undefined
+    const timer = window.setInterval(() => {
+      setRepCount((prev) => (prev >= 18 ? 14 : prev + 1))
+    }, 1400)
+    return () => window.clearInterval(timer)
+  }, [index, isActive])
+
+  useEffect(() => {
+    if (!isActive || index !== '02') return undefined
+    const fpsSamples = ['30.8', '31.4', '32.1', '31.9', '32.4']
+    let cursor = 0
+    const timer = window.setInterval(() => {
+      cursor = (cursor + 1) % fpsSamples.length
+      setFpsValue(fpsSamples[cursor])
+    }, 900)
+    return () => window.clearInterval(timer)
+  }, [index, isActive])
+
   if (index === '01') {
     return (
       <PhoneFrame>
         <div className="flex flex-1 flex-col justify-between gap-2 text-left">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-[8px] uppercase tracking-wider text-emerald-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              33 LANDMARKS ACTIVE
+              <span
+                className={`h-1.5 w-1.5 rounded-full bg-emerald-400 ${
+                  isActive ? 'animate-pulse' : ''
+                }`}
+              />
+              VERIFIED &bull; 33 LANDMARKS
             </span>
             <span className="font-mono text-[8px] text-white/50">PWA</span>
           </div>
 
-          {/* Skeletal Pose Wireframe Stage */}
           <div className="relative flex flex-1 items-center justify-center rounded-xl border border-white/10 bg-[#0d1015] p-3">
             <svg
               viewBox="0 0 80 90"
-              className="h-24 w-20 text-white/80"
+              className="h-24 w-20 origin-bottom text-white/85"
+              style={
+                isActive
+                  ? { animation: 'pose-bob 1.4s ease-in-out infinite' }
+                  : undefined
+              }
               fill="none"
               stroke="currentColor"
               strokeWidth="1.5"
@@ -117,9 +208,10 @@ function ProjectMockup({ index }) {
 
           <div className="space-y-1.5">
             <div className="rounded-lg border border-white/10 bg-[#12141a] px-2.5 py-1.5 font-mono text-[9px] text-white">
-              REP: 18 &bull; FORM: <span className="text-emerald-400">VERIFIED</span>
+              REP: {repCount} &bull; FORM:{' '}
+              <span className="text-emerald-400">VERIFIED</span>
             </div>
-            <p className="text-center font-mono text-[8px] uppercase tracking-wider text-[#8a8f98]">
+            <p className="text-center font-mono text-[8px] uppercase tracking-wider text-[#a8aeb8]">
               5.7 MB MediaPipe &bull; Offline
             </p>
           </div>
@@ -137,38 +229,56 @@ function ProjectMockup({ index }) {
               YOLOv5 HUD
             </span>
             <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[8px] text-emerald-300">
-              30+ FPS
+              {fpsValue} FPS
             </span>
           </div>
 
-          {/* Detection Bounding Boxes */}
-          <div className="relative flex-1 rounded-xl border border-white/10 bg-[#0d1015] p-2.5">
-            <div className="absolute left-3 top-4 h-16 w-20 rounded border border-emerald-400/80 bg-emerald-400/5">
+          <div className="relative flex-1 overflow-hidden rounded-xl border border-white/10 bg-[#0d1015] p-2.5">
+            <div
+              className="absolute left-3 top-4 h-16 w-20 rounded border border-emerald-400/80 bg-emerald-400/5"
+              style={
+                isActive
+                  ? { animation: 'bbox-drift-a 3.2s ease-in-out infinite' }
+                  : undefined
+              }
+            >
               <span className="inline-block bg-emerald-400 px-1 py-0.5 font-mono text-[7px] font-bold text-black">
                 Chair 94%
               </span>
             </div>
-            <div className="absolute bottom-4 right-3 h-20 w-16 rounded border border-sky-400/80 bg-sky-400/5">
+            <div
+              className="absolute bottom-4 right-3 h-20 w-16 rounded border border-sky-400/80 bg-sky-400/5"
+              style={
+                isActive
+                  ? { animation: 'bbox-drift-b 3.6s ease-in-out infinite' }
+                  : undefined
+              }
+            >
               <span className="inline-block bg-sky-400 px-1 py-0.5 font-mono text-[7px] font-bold text-black">
                 Door 91%
               </span>
             </div>
           </div>
 
-          {/* Bottom TTS Audio Wave Bar */}
           <div className="rounded-lg border border-white/10 bg-[#12141a] px-2.5 py-2">
             <div className="flex items-center justify-between gap-1">
-              <div className="flex items-end gap-0.5 h-3">
-                {[45, 85, 60, 100, 70, 90, 50, 80].map((h, i) => (
+              <div className="flex h-3 items-end gap-0.5">
+                {[0, 0.14, 0.28, 0.1, 0.22].map((delay, i) => (
                   <span
                     key={i}
-                    className="w-1 rounded-full bg-white/75"
-                    style={{ height: `${h}%` }}
+                    className="h-3 w-1 origin-bottom rounded-full bg-white/80"
+                    style={
+                      isActive
+                        ? {
+                            animation: `wave-pulse 0.8s ease-in-out ${delay}s infinite`,
+                          }
+                        : { transform: 'scaleY(0.6)' }
+                    }
                   />
                 ))}
               </div>
-              <span className="font-mono text-[8px] uppercase tracking-wider text-[#8a8f98]">
-                &lt;150ms Audio
+              <span className="font-mono text-[8px] uppercase tracking-wider text-[#a8aeb8]">
+                &lt;150ms AUDIO
               </span>
             </div>
           </div>
@@ -185,16 +295,17 @@ function ProjectMockup({ index }) {
             <span className="font-mono text-[8px] uppercase tracking-wider text-white/75">
               LEAF SCANNER
             </span>
-            <span className="font-mono text-[8px] text-emerald-300">OFFLINE</span>
+            <span className="font-mono text-[8px] text-emerald-300">
+              OFFLINE
+            </span>
           </div>
 
-          {/* Leaf Scan Card */}
           <div className="flex flex-1 flex-col justify-between rounded-xl border border-white/10 bg-[#0d1015] p-3">
             <div className="flex flex-1 items-center justify-center">
-              <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-400/40 bg-emerald-500/10">
+              <div className="relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border border-[#d2cabf]/40 bg-[#d2cabf]/10">
                 <svg
                   viewBox="0 0 48 48"
-                  className="h-11 w-11 text-emerald-300"
+                  className="h-11 w-11 text-[#d2cabf]"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="1.8"
@@ -202,16 +313,23 @@ function ProjectMockup({ index }) {
                   <path d="M10 38C10 20 22 10 38 10C38 26 28 38 10 38Z" />
                   <path d="M10 38L30 18" />
                 </svg>
-                <span className="absolute inset-x-2 top-1/2 h-[1px] bg-emerald-400/70" />
+                <span
+                  className="absolute inset-x-1.5 top-1/2 h-[2px] rounded-full bg-gradient-to-r from-transparent via-white to-transparent shadow-[0_0_8px_rgba(210,202,191,0.9)]"
+                  style={
+                    isActive
+                      ? { animation: 'scan-sweep 2.4s ease-in-out infinite' }
+                      : undefined
+                  }
+                />
               </div>
             </div>
 
             <div className="space-y-1 text-center">
-              <p className="font-mono text-[9px] font-bold tracking-wider text-white">
-                94.5% CONFIDENCE
+              <p className="font-mono text-[8px] font-bold tracking-wider text-white">
+                94.5% CONFIDENCE &bull; SUB-100MS
               </p>
-              <p className="font-mono text-[8px] tracking-wider text-[#8a8f98]">
-                SUB-100MS TFLITE
+              <p className="font-mono text-[8px] tracking-wider text-[#a8aeb8]">
+                TFLITE ON-DEVICE
               </p>
             </div>
           </div>
@@ -224,36 +342,45 @@ function ProjectMockup({ index }) {
     )
   }
 
-  // 04 TREKKING management (laptop mockup)
   return (
     <LaptopFrame>
       <div className="grid h-full w-full grid-cols-12">
-        {/* Left: Dark Trekking Management Dashboard */}
         <div className="col-span-6 flex flex-col justify-between border-r border-white/10 bg-[#0c0d11] p-3 text-left">
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-white/50" />
-              <span className="font-mono text-[7px] uppercase tracking-widest text-[#8a8f98]">
+              <span
+                className={`h-1.5 w-1.5 rounded-full bg-emerald-400 ${
+                  isActive ? 'animate-pulse' : ''
+                }`}
+              />
+              <span className="font-mono text-[7px] uppercase tracking-widest text-[#a8aeb8]">
                 IITM TREKKING
               </span>
             </div>
             <p className="mt-2 font-sans text-[11px] font-bold text-white">
               Itinerary &amp; RBAC
             </p>
-            <p className="mt-0.5 font-mono text-[7px] text-[#8a8f98]">
+            <p className="mt-0.5 font-mono text-[7px] text-[#a8aeb8]">
               Flask &bull; SQLAlchemy ORM
             </p>
           </div>
           <div className="space-y-1.5">
-            <div className="h-2 w-4/5 rounded bg-white/10" />
-            <div className="h-2 w-3/5 rounded bg-white/10" />
+            <div
+              className={`h-2 w-4/5 rounded bg-white/15 ${
+                isActive ? 'animate-pulse' : ''
+              }`}
+            />
+            <div
+              className={`h-2 w-3/5 rounded bg-white/10 ${
+                isActive ? 'animate-pulse' : ''
+              }`}
+            />
             <div className="mt-2 inline-block rounded bg-white px-2 py-0.5 font-mono text-[7px] font-semibold text-black">
               BOOKINGS ACTIVE
             </div>
           </div>
         </div>
 
-        {/* Right: Trail Catalog & Role Auth Console */}
         <div className="col-span-6 flex flex-col justify-between bg-[#f4f3ef] p-3 text-left text-[#0a0a0a]">
           <div>
             <span className="font-mono text-[7px] uppercase tracking-widest text-neutral-500">
@@ -267,9 +394,16 @@ function ProjectMockup({ index }) {
             <div className="h-6 rounded border border-neutral-300 bg-white px-2 py-1 font-mono text-[7px] text-neutral-700">
               Werkzeug Auth &bull; SQLite
             </div>
-            <div className="flex items-center justify-between font-mono text-[7px] text-neutral-600">
+            <div className="flex items-center justify-between font-mono text-[7px] text-neutral-700">
               <span>ADMIN / USER</span>
-              <span>VERIFIED</span>
+              <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                <span
+                  className={`h-1.5 w-1.5 rounded-full bg-emerald-600 ${
+                    isActive ? 'animate-pulse' : ''
+                  }`}
+                />
+                LIVE
+              </span>
             </div>
           </div>
         </div>
@@ -281,16 +415,29 @@ function ProjectMockup({ index }) {
 export default function ProjectsSection() {
   const sectionRef = useRef(null)
   const [selectedProject, setSelectedProject] = useState(null)
+  const [isInView, setIsInView] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(false)
 
   useEffect(() => {
     const section = sectionRef.current
     if (!section) return
 
-    const prefersReducedMotion = window.matchMedia(
+    const prefersReduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches
+    setReducedMotion(prefersReduced)
 
-    if (prefersReducedMotion) return undefined
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsInView(Boolean(entries[0]?.isIntersecting))
+      },
+      { threshold: 0.05 }
+    )
+    observer.observe(section)
+
+    if (prefersReduced) {
+      return () => observer.disconnect()
+    }
 
     const ctx = gsap.context(() => {
       const rows = section.querySelectorAll('.project-row')
@@ -309,7 +456,10 @@ export default function ProjectsSection() {
       })
     }, sectionRef)
 
-    return () => ctx.revert()
+    return () => {
+      observer.disconnect()
+      ctx.revert()
+    }
   }, [])
 
   useEffect(() => {
@@ -335,17 +485,17 @@ export default function ProjectsSection() {
       <div className="mb-20 flex flex-col justify-between gap-8 md:mb-28 md:flex-row md:items-end">
         <div>
           <h2 className="leading-none">
-            <span className="text-metallic font-sans text-5xl font-extrabold uppercase tracking-tighter sm:text-6xl md:text-7xl">
+            <span className="text-metallic font-display text-5xl font-black uppercase tracking-tighter sm:text-6xl md:text-7xl">
               SELECTED
             </span>
-            <span className="ml-3 font-serif text-5xl font-normal italic text-[#9ca3af] sm:text-6xl md:text-7xl">
+            <span className="ml-3 font-serif text-5xl font-normal italic text-[#a8aeb8] sm:text-6xl md:text-7xl">
               work
             </span>
           </h2>
         </div>
 
         <div className="max-w-sm">
-          <p className="text-sm leading-relaxed text-[#9ca3af]">
+          <p className="text-[15px] leading-relaxed text-[#a8aeb8] sm:text-base">
             Building production AI systems, offline-first mobile apps, and
             scalable full-stack platforms from concept to deployment.
           </p>
@@ -376,26 +526,18 @@ export default function ProjectsSection() {
               key={project.index}
               className="project-row grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16"
             >
-              {/* Studio Device Mockup Card */}
+              {/* Studio Device Mockup Card with 3D Tilt + Glass Sheen */}
               <div
                 className={`lg:col-span-7 ${
                   isEven ? 'lg:order-2' : 'lg:order-1'
                 }`}
               >
-                <div className="group relative flex aspect-[16/11] w-full items-center justify-center overflow-hidden rounded-2xl border border-[#1a1a1a] bg-[#0b0b0b] p-6 md:p-10">
-                  {/* Radial Studio Spotlight */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0"
-                    style={{
-                      background:
-                        'radial-gradient(circle at 50% 45%, rgba(255,255,255,0.08), transparent 65%)',
-                    }}
+                <StudioStage reducedMotion={reducedMotion}>
+                  <ProjectMockup
+                    index={project.index}
+                    isActive={isInView && !reducedMotion}
                   />
-                  <div className="relative z-10 w-full">
-                    <ProjectMockup index={project.index} />
-                  </div>
-                </div>
+                </StudioStage>
               </div>
 
               {/* Editorial Project Copy */}
@@ -404,7 +546,7 @@ export default function ProjectsSection() {
                   isEven ? 'lg:order-1' : 'lg:order-2'
                 }`}
               >
-                <span className="mb-3 block font-mono text-xs text-[#8a8f98]">
+                <span className="mb-3 block font-mono text-xs text-[#a8aeb8]">
                   {project.index}
                 </span>
 
@@ -420,11 +562,11 @@ export default function ProjectsSection() {
                   <span className="block">{titleParts.line2}</span>
                 </h3>
 
-                <p className="mt-5 text-sm leading-relaxed text-[#9ca3af] md:text-[15px]">
+                <p className="mt-5 text-[15px] leading-relaxed text-[#a8aeb8] sm:text-base">
                   {project.description}
                 </p>
 
-                <p className="mt-4 font-mono text-[11px] uppercase tracking-wider text-white/70">
+                <p className="mt-4 font-mono text-xs uppercase tracking-wider text-white/75">
                   {project.metrics}
                 </p>
 
@@ -478,18 +620,18 @@ export default function ProjectsSection() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-lg rounded-2xl border border-[#1f1f1f] bg-[#0f0f0f] p-6 sm:p-8 shadow-2xl"
+            className="relative w-full max-w-lg rounded-2xl border border-[#1f1f1f] bg-[#0f0f0f] p-6 shadow-2xl sm:p-8"
           >
             <button
               type="button"
               aria-label="Close tech details modal"
               onClick={() => setSelectedProject(null)}
-              className="absolute right-5 top-5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1f1f1f] bg-[#050505] text-[#8a8f98] transition-colors hover:border-white/40 hover:text-white"
+              className="absolute right-5 top-5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1f1f1f] bg-[#050505] text-[#a8aeb8] transition-colors hover:border-white/40 hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
 
-            <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#8a8f98]">
+            <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#a8aeb8]">
               {selectedProject.index} // ARCHITECTURE
             </span>
             <h4
@@ -502,18 +644,18 @@ export default function ProjectsSection() {
               {selectedProject.subtitle}
             </p>
 
-            <p className="mt-4 text-sm leading-relaxed text-[#9ca3af]">
+            <p className="mt-4 text-[15px] leading-relaxed text-[#a8aeb8]">
               {selectedProject.description}
             </p>
 
             <div className="mt-5 rounded-xl border border-[#1f1f1f] bg-[#050505] px-4 py-3">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-white/80">
+              <p className="font-mono text-xs uppercase tracking-wider text-white/85">
                 {selectedProject.metrics}
               </p>
             </div>
 
             <div className="mt-5">
-              <p className="mb-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-[#8a8f98]">
+              <p className="mb-2.5 font-mono text-xs uppercase tracking-[0.2em] text-[#a8aeb8]">
                 TECH STACK
               </p>
               <div className="flex flex-wrap gap-2">
