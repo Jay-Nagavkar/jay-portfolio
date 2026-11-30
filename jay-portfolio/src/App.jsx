@@ -3,7 +3,9 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import BreakoutGame from './components/BreakoutGame'
+import CommandPalette from './components/CommandPalette'
 import ContactSection from './components/ContactSection'
+import CustomCursor from './components/CustomCursor'
 import Hero from './components/Hero'
 import IntroSection from './components/IntroSection'
 import LabShelf from './components/LabShelf'
@@ -18,6 +20,7 @@ gsap.registerPlugin(ScrollTrigger)
 export default function App() {
   const lenisRef = useRef(null)
   const [preloaderDone, setPreloaderDone] = useState(false)
+  const [paletteOpen, setPaletteOpen] = useState(false)
 
   const handlePreloaderComplete = useCallback(() => {
     setPreloaderDone(true)
@@ -77,8 +80,14 @@ export default function App() {
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-[#050505] text-white">
+      <CustomCursor />
       <Preloader onComplete={handlePreloaderComplete} />
-      <Navbar lenisRef={lenisRef} />
+      <Navbar lenisRef={lenisRef} onOpenPalette={() => setPaletteOpen(true)} />
+      <CommandPalette
+        open={paletteOpen}
+        onOpenChange={setPaletteOpen}
+        lenisRef={lenisRef}
+      />
 
       <main>
         <Hero lenisRef={lenisRef} isReady={preloaderDone} />

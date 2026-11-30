@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowDownRight } from 'lucide-react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { services } from '../data/portfolioData'
+import { playTick } from '../utils/soundEngine'
 
 export default function ServicesAccordion({ lenisRef }) {
   const [openIndex, setOpenIndex] = useState(0)
@@ -16,6 +17,7 @@ export default function ServicesAccordion({ lenisRef }) {
   }, [])
 
   const handleToggle = (idx) => {
+    playTick()
     setOpenIndex((prev) => (prev === idx ? -1 : idx))
 
     if (refreshTimerRef.current) {
@@ -44,10 +46,10 @@ export default function ServicesAccordion({ lenisRef }) {
     <section id="services" className="py-24 md:py-32">
       {/* Right-Aligned Massive Stacked Heading */}
       <div className="mx-auto mb-12 max-w-7xl px-6">
-        <p className="mb-4 text-right font-mono text-xs uppercase tracking-[0.2em] text-[#8a8f98]">
+        <p className="mb-4 text-right font-mono text-xs uppercase tracking-[0.2em] text-[#a8aeb8]">
           02 // CAPABILITIES
         </p>
-        <h2 className="text-metallic text-right font-sans text-5xl font-extrabold uppercase tracking-tighter leading-[0.9] sm:text-7xl md:text-8xl">
+        <h2 className="text-metallic text-right font-display text-5xl font-black uppercase tracking-tighter leading-[0.9] sm:text-7xl md:text-8xl">
           <span className="block">WHAT I</span>
           <span className="block">CAN DO</span>
         </h2>
@@ -71,13 +73,14 @@ export default function ServicesAccordion({ lenisRef }) {
                 <button
                   type="button"
                   aria-expanded={isOpen}
+                  data-cursor="TOGGLE"
                   onClick={() => handleToggle(idx)}
                   className="flex w-full items-center justify-between gap-4 py-6 text-left sm:py-7"
                 >
                   <div className="flex items-baseline gap-4 sm:gap-8">
                     <span
                       className={`font-mono text-xs tracking-[0.2em] transition-colors ${
-                        isOpen ? 'text-[#0a0a0a]/65' : 'text-[#8a8f98]'
+                        isOpen ? 'text-[#0a0a0a]/65' : 'text-[#a8aeb8]'
                       }`}
                     >
                       {service.index}
@@ -87,20 +90,14 @@ export default function ServicesAccordion({ lenisRef }) {
                     </span>
                   </div>
 
-                  <span
+                  <ArrowDownRight
                     aria-hidden="true"
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 ${
+                    className={`h-6 w-6 shrink-0 transition-transform duration-300 ${
                       isOpen
-                        ? 'border-[#0a0a0a]/25 bg-[#0a0a0a]/10 text-[#0a0a0a]'
-                        : 'border-[#1f1f1f] bg-[#0f0f0f] text-white'
+                        ? '-rotate-45 text-[#0a0a0a]'
+                        : 'rotate-0 text-white'
                     }`}
-                  >
-                    <ArrowDownRight
-                      className={`h-4 w-4 transition-transform duration-300 ${
-                        isOpen ? '-rotate-45' : 'rotate-0'
-                      }`}
-                    />
-                  </span>
+                  />
                 </button>
 
                 {/* Smooth Grid Height Transition */}
@@ -133,7 +130,7 @@ export default function ServicesAccordion({ lenisRef }) {
 
                       {/* Right Column: Description + Full-Width View Projects CTA */}
                       <div className="flex flex-col justify-between md:col-span-6">
-                        <p className="text-sm leading-relaxed text-[#0a0a0a]/85 sm:text-base">
+                        <p className="text-[15px] leading-relaxed text-[#0a0a0a]/85 sm:text-base">
                           {service.description}
                         </p>
 

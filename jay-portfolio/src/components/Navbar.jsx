@@ -1,41 +1,39 @@
 import { useEffect, useState } from 'react'
-import { Menu, X } from 'lucide-react'
+import { Menu, Volume2, VolumeX, X } from 'lucide-react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { navLinks, profile } from '../data/portfolioData'
+import { isSoundEnabled, playTick, setSoundEnabled } from '../utils/soundEngine'
 
-export default function Navbar({ lenisRef }) {
+gsap.registerPlugin(ScrollTrigger)
+
+export default function Navbar({ lenisRef, onOpenPalette }) {
   const [activeSection, setActiveSection] = useState('home')
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [sfxOn, setSfxOn] = useState(() => isSoundEnabled())
 
   useEffect(() => {
-    const sections = navLinks
-      .map((link) => document.getElementById(link.id))
-      .filter(Boolean)
+    const ctx = gsap.context(() => {
+      navLinks.forEach((link) => {
+        const el = document.getElementById(link.id)
+        if (!el) return
 
-    if (sections.length === 0) return
+        ScrollTrigger.create({
+          trigger: el,
+          start: 'top 45%',
+          end: 'bottom 45%',
+          onEnter: () => setActiveSection(link.id),
+          onEnterBack: () => setActiveSection(link.id),
+        })
+      })
+    })
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
-
-        if (visible.length > 0) {
-          setActiveSection(visible[0].target.id)
-        }
-      },
-      {
-        rootMargin: '-35% 0px -45% 0px',
-        threshold: [0.1, 0.25, 0.5, 0.75],
-      }
-    )
-
-    sections.forEach((section) => observer.observe(section))
-
-    return () => observer.disconnect()
+    return () => ctx.revert()
   }, [])
 
   const handleNavClick = (event, href, id) => {
     event.preventDefault()
+    playTick()
     setMobileOpen(false)
     setActiveSection(id)
 
@@ -67,32 +65,70 @@ export default function Navbar({ lenisRef }) {
           {profile.name}
         </a>
 
-        {/* Desktop Nav Links */}
-        <ul className="hidden items-center gap-8 md:flex">
-          {navLinks.map((link) => {
-            const isActive = activeSection === link.id
-            return (
-              <li key={link.id}>
-                <a
-                  href={link.href}
-                  onClick={(e) => handleNavClick(e, link.href, link.id)}
-                  className={`relative py-1.5 font-mono text-xs font-medium uppercase tracking-[0.2em] transition-colors ${
-                    isActive
-                      ? 'text-white'
-                      : 'text-[#8a8f98] hover:text-white'
-                  }`}
-                >
-                  {link.label}
-                  <span
-                    className={`absolute bottom-0 left-0 h-[1.5px] w-full bg-white transition-transform duration-300 origin-left ${
-                      isActive ? 'scale-x-100' : 'scale-x-0'
+        {/* Desktop Nav Links + Cmd+K Trigger */}
+        <div className="hidden items-center gap-6 md:flex">
+          <ul className="flex items-center gap-8">
+            {navLinks.map((link) => {
+              const isActive = activeSection === link.id
+              return (
+                <li key={link.id}>
+                  <a
+                    href={link.href}
+                    onClick={(e) => handleNavClick(e, link.href, link.id)}
+                    className={`relative py-1.5 font-sans text-xs font-semibold uppercase tracking-[0.14em] transition-colors ${
+                      isActive
+                        ? 'text-white'
+                        : 'text-[#a8aeb8] hover:text-white'
                     }`}
-                  />
-                </a>
-              </li>
-            )
-          })}
-        </ul>
+                  >
+                    {link.label}
+                    <span
+                      className={`absolute bottom-0 left-0 h-[1.5px] w-full origin-left bg-white transition-transform duration-300 ${
+                        isActive ? 'scale-x-100' : 'scale-x-0'
+                      }`}
+                    />
+                  </a>
+                </li>
+              )
+            })}
+          </ul>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const next = setSoundEnabled(!sfxOn)
+                setSfxOn(next)
+                if (next) playTick()
+              }}
+              aria-label="Toggle UI sound effects"
+              aria-pressed={sfxOn}
+              className={`hidden sm:inline-flex items-center justify-center rounded-md border px-2 py-1 transition-colors ${
+                sfxOn
+                  ? 'border-[#d2cabf]/50 bg-[#181715] text-[#d2cabf]'
+                  : 'border-[#242424] bg-[#111111] text-[#a8aeb8] hover:border-white/40 hover:text-white'
+              }`}
+            >
+              {sfxOn ? (
+                <Volume2 className="h-3.5 w-3.5" />
+              ) : (
+                <VolumeX className="h-3.5 w-3.5" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                playTick()
+                onOpenPalette?.()
+              }}
+              aria-label="Open command palette"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-[#242424] bg-[#111111] px-2.5 py-1 font-mono text-[11px] text-[#a8aeb8] transition-colors hover:border-white/40 hover:text-white"
+            >
+              <span>&#8984;K</span>
+            </button>
+          </div>
+        </div>
 
         {/* Mobile Hamburger Toggle */}
         <button
@@ -113,12 +149,15 @@ export default function Navbar({ lenisRef }) {
             {navLinks.map((link) => {
               const isActive = activeSection === link.id
               return (
-                <li key={link.id} className="border-b border-[#1f1f1f]/60 last:border-b-0">
+                <li
+                  key={link.id}
+                  className="border-b border-[#1f1f1f]/60 last:border-b-0"
+                >
                   <a
                     href={link.href}
                     onClick={(e) => handleNavClick(e, link.href, link.id)}
-                    className={`flex items-center justify-between py-3.5 font-mono text-xs uppercase tracking-[0.2em] transition-colors ${
-                      isActive ? 'text-white font-medium' : 'text-[#8a8f98]'
+                    className={`flex items-center justify-between py-3.5 font-sans text-xs font-semibold uppercase tracking-[0.14em] transition-colors ${
+                      isActive ? 'text-white' : 'text-[#a8aeb8]'
                     }`}
                   >
                     <span>{link.label}</span>

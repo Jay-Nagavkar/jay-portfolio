@@ -1,11 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 
-const JAY_LETTERS = [
-  { char: 'J', rot: -12 },
-  { char: 'A', rot: 9 },
-  { char: 'Y', rot: -10 },
-]
+const JAY_LETTERS = ['J', 'A', 'Y']
 const PORTFOLIO_LETTERS = ['P', 'O', 'R', 'T', 'F', 'O', 'L', 'I', 'O']
 
 export default function Preloader({ onComplete }) {
@@ -44,68 +40,74 @@ export default function Preloader({ onComplete }) {
       const portfolioChars =
         portfolioRef.current?.querySelectorAll('.preloader-port-char')
 
-      gsap.set(dotRef.current, { scale: 0, opacity: 0, y: 0 })
+      gsap.set(dotRef.current, { y: -260, scaleX: 0.85, scaleY: 1.15, opacity: 0 })
       gsap.set(barRef.current, {
         scaleY: 0,
         opacity: 0,
+        rotation: 0,
         transformOrigin: 'bottom center',
       })
-
-      jayChars?.forEach((el, idx) => {
-        gsap.set(el, {
-          y: 50,
-          opacity: 0,
-          rotation: JAY_LETTERS[idx]?.rot || 0,
-        })
-      })
-
-      gsap.set(portfolioChars, {
-        y: 36,
-        opacity: 0,
-        scale: 0.94,
-      })
+      gsap.set(jayChars, { y: 44, opacity: 0, rotation: -10, scale: 0.9 })
+      gsap.set(portfolioChars, { y: 24, opacity: 0, scale: 0.92 })
 
       const tl = gsap.timeline({
         onComplete: finish,
       })
 
-      // 1. White dot pops in center → metallic exclamation bar springs up
+      // 1. Large 44px white ball drops from top with squash-and-stretch bounce at center
       tl.to(dotRef.current, {
-        scale: 1,
+        y: 0,
         opacity: 1,
-        duration: 0.26,
-        ease: 'back.out(2.2)',
+        duration: 0.42,
+        ease: 'power2.in',
       })
+        .to(dotRef.current, {
+          scaleX: 1.24,
+          scaleY: 0.76,
+          duration: 0.09,
+          ease: 'power2.out',
+        })
+        .to(dotRef.current, {
+          y: -36,
+          scaleX: 0.92,
+          scaleY: 1.08,
+          duration: 0.16,
+          ease: 'power2.out',
+        })
+        .to(dotRef.current, {
+          y: 0,
+          scaleX: 1,
+          scaleY: 1,
+          duration: 0.18,
+          ease: 'bounce.out',
+        })
+        // 2. Chunky metallic exclamation bar (38x120) springs up above the ball
         .to(
           barRef.current,
           {
             scaleY: 1,
             opacity: 1,
             duration: 0.28,
-            ease: 'back.out(1.8)',
+            ease: 'back.out(1.7)',
           },
           '-=0.04'
         )
-        // 2. Kinetic tilted bounce builds "JAY"
-        .to(dotRef.current, {
-          y: -16,
-          duration: 0.14,
-          ease: 'power2.out',
-        })
-        .to(dotRef.current, {
-          y: 0,
-          duration: 0.16,
-          ease: 'bounce.out',
+        // 3. Bar tilts left (-35deg) to kinetically launch JAY letters into place
+        .to(barRef.current, {
+          rotation: -35,
+          duration: 0.22,
+          ease: 'power2.inOut',
         })
         .to(
           markRef.current,
           {
-            scale: 0.72,
+            x: -60,
             opacity: 0,
-            duration: 0.2,
+            scale: 0.8,
+            duration: 0.24,
             ease: 'power2.in',
           },
-          '-=0.06'
+          '-=0.05'
         )
         .to(
           jayChars,
@@ -113,20 +115,22 @@ export default function Preloader({ onComplete }) {
             y: 0,
             opacity: 1,
             rotation: 0,
-            duration: 0.42,
-            stagger: 0.065,
-            ease: 'back.out(1.7)',
+            scale: 1,
+            duration: 0.36,
+            stagger: 0.06,
+            ease: 'back.out(1.6)',
           },
-          '-=0.08'
+          '-=0.18'
         )
-        // 3. Cross-morph into full hero-width "PORTFOLIO"
+        // 4. Left-to-right character-by-character morph (JAY -> PORTFOLIO)
         .to(jayChars, {
-          y: -36,
+          y: -32,
           opacity: 0,
-          duration: 0.24,
-          stagger: 0.03,
+          scale: 0.88,
+          duration: 0.22,
+          stagger: 0.045,
           ease: 'power2.in',
-          delay: 0.28,
+          delay: 0.24,
         })
         .to(
           portfolioChars,
@@ -134,39 +138,36 @@ export default function Preloader({ onComplete }) {
             y: 0,
             opacity: 1,
             scale: 1,
-            duration: 0.38,
-            stagger: 0.025,
+            duration: 0.3,
+            stagger: 0.035,
             ease: 'power3.out',
           },
-          '-=0.12'
+          '-=0.18'
         )
-        // 4. Glide PORTFOLIO downward toward Hero lower-third while fading backdrop
-        .to(
-          portfolioRef.current,
-          {
-            y: '24vh',
-            duration: 0.65,
-            ease: 'power3.inOut',
-            delay: 0.22,
-          }
-        )
+        // 5. Glide PORTFOLIO downward toward Hero resting position & fade backdrop
+        .to(portfolioRef.current, {
+          y: '24vh',
+          duration: 0.62,
+          ease: 'power3.inOut',
+          delay: 0.2,
+        })
         .to(
           backdropRef.current,
           {
             opacity: 0,
-            duration: 0.55,
+            duration: 0.52,
             ease: 'power2.out',
           },
-          '-=0.52'
+          '-=0.5'
         )
         .to(
           portfolioRef.current,
           {
             opacity: 0,
-            duration: 0.18,
+            duration: 0.16,
             ease: 'power1.out',
           },
-          '-=0.14'
+          '-=0.12'
         )
     }, overlayRef)
 
@@ -195,14 +196,14 @@ export default function Preloader({ onComplete }) {
       />
 
       <div className="relative flex w-full items-center justify-center px-4">
-        {/* Kinetic exclamation mark (!) */}
+        {/* Bold, chunky kinetic exclamation mark (!) */}
         <div
           ref={markRef}
-          className="absolute flex flex-col items-center justify-center gap-3"
+          className="absolute flex flex-col items-center justify-center gap-5"
         >
           <div
             ref={barRef}
-            className="h-14 w-3 rounded-full"
+            className="h-[120px] w-[38px] rounded-2xl"
             style={{
               background:
                 'linear-gradient(180deg, #ffffff 0%, #c8cfd8 55%, #5b6472 100%)',
@@ -210,7 +211,7 @@ export default function Preloader({ onComplete }) {
           />
           <div
             ref={dotRef}
-            className="h-3.5 w-3.5 rounded-full bg-white shadow-[0_0_18px_rgba(255,255,255,0.7)]"
+            className="h-11 w-11 rounded-full bg-white shadow-[0_0_28px_rgba(255,255,255,0.6)]"
           />
         </div>
 
@@ -219,13 +220,13 @@ export default function Preloader({ onComplete }) {
           ref={jayRef}
           className="absolute flex items-center justify-center gap-1 sm:gap-2"
         >
-          {JAY_LETTERS.map((item, idx) => (
+          {JAY_LETTERS.map((char, idx) => (
             <span
               key={`jay-${idx}`}
-              className="preloader-jay-char text-metallic font-sans font-extrabold uppercase tracking-tighter leading-[0.88]"
+              className="preloader-jay-char text-metallic font-display font-black uppercase tracking-tighter leading-[0.88]"
               style={{ fontSize: 'clamp(4.5rem, 15vw, 14rem)' }}
             >
-              {item.char}
+              {char}
             </span>
           ))}
         </div>
@@ -238,7 +239,7 @@ export default function Preloader({ onComplete }) {
           {PORTFOLIO_LETTERS.map((char, idx) => (
             <span
               key={`port-${idx}`}
-              className="preloader-port-char text-metallic inline-block font-sans font-extrabold uppercase tracking-tighter leading-[0.88]"
+              className="preloader-port-char text-metallic inline-block font-display font-black uppercase tracking-tighter leading-[0.88]"
               style={{ fontSize: 'clamp(4.5rem, 15vw, 14rem)' }}
             >
               {char}

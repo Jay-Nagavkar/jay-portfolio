@@ -13,7 +13,7 @@ export default function TechMarquee() {
       className="relative overflow-hidden border-y border-[#1f1f1f] bg-[#050505] py-16 md:py-20"
     >
       <div className="mx-auto mb-8 max-w-7xl px-6">
-        <p className="font-mono text-xs uppercase tracking-[0.25em] text-[#8a8f98]">
+        <p className="font-mono text-xs uppercase tracking-[0.25em] text-[#a8aeb8]">
           THE STACK
         </p>
       </div>

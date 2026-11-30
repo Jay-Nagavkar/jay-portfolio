@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { profile } from '../data/portfolioData'
+import { playShockwave } from '../utils/soundEngine'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -230,6 +231,7 @@ export default function Hero({ lenisRef, isReady }) {
       y: -9999,
       active: false,
     }
+    const shockwaves = []
 
     const buildParticles = () => {
       const rect = canvas.getBoundingClientRect()
@@ -303,7 +305,14 @@ export default function Hero({ lenisRef, isReady }) {
           const radius =
             0.7 + Math.min(1, intensity * (0.75 + Math.random() * 0.5)) * 1.4
           const shade = Math.round(135 + intensity * 120)
-          const targetAlpha = Math.min(0.95, 0.25 + intensity * 0.72)
+          const bottomRatio = y / sampleSize
+          const edgeFade =
+            bottomRatio > 0.82
+              ? Math.max(0, 1 - (bottomRatio - 0.82) / 0.18)
+              : 1
+          const targetAlpha = Math.min(0.95, 0.25 + intensity * 0.72) * edgeFade
+
+          if (targetAlpha < 0.02) continue
 
           // Wide horizontally biased explosion vector for scroll stardust
           const dx = (Math.random() - 0.5) * width * 1.25
@@ -376,6 +385,23 @@ export default function Hero({ lenisRef, isReady }) {
           ? now - readyTimestampRef.current
           : 0
 
+      // Update & draw expanding shockwave rings
+      for (let w = shockwaves.length - 1; w >= 0; w--) {
+        const wave = shockwaves[w]
+        const progress = (now - wave.startTime) / wave.duration
+        if (progress >= 1) {
+          shockwaves.splice(w, 1)
+          continue
+        }
+        wave.radius = progress * wave.maxRadius
+        const ringAlpha = (1 - progress) * 0.22
+        ctx.strokeStyle = `rgba(210, 202, 191, ${ringAlpha.toFixed(3)})`
+        ctx.lineWidth = 1.5
+        ctx.beginPath()
+        ctx.arc(wave.x, wave.y, wave.radius, 0, Math.PI * 2)
+        ctx.stroke()
+      }
+
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i]
 
@@ -399,13 +425,32 @@ export default function Hero({ lenisRef, isReady }) {
             const distSq = dx * dx + dy * dy
             if (distSq < radiusSq && distSq > 0.01) {
               const dist = Math.sqrt(distSq)
-              const force = (1 - dist / REPEL_RADIUS) * REPEL_STRENGTH
-              p.vx += (dx / dist) * force
-              p.vy += (dy / dist) * force
+              const t = 1 - dist / REPEL_RADIUS
+              const force = t * t * REPEL_STRENGTH
+              const nx = dx / dist
+              const ny = dy / dist
+              const scatter = (Math.random() - 0.5) * 0.75 * t
+              p.vx += nx * force - ny * scatter
+              p.vy += ny * force + nx * scatter
             }
           }
 
           if (elapsedSinceReady >= p.delay) {
+            for (let w = 0; w < shockwaves.length; w++) {
+              const wave = shockwaves[w]
+              const wdx = p.x - wave.x
+              const wdy = p.y - wave.y
+              const wDist = Math.sqrt(wdx * wdx + wdy * wdy)
+              const band = Math.abs(wDist - wave.radius)
+              if (band < 26 && wDist > 0.01) {
+                const waveProgress = (now - wave.startTime) / wave.duration
+                const falloff = (1 - band / 26) * (1 - waveProgress)
+                const impulse = falloff * 8.5
+                p.vx += (wdx / wDist) * impulse
+                p.vy += (wdy / wDist) * impulse
+              }
+            }
+
             p.vx += (tx - p.x) * SPRING_STIFFNESS
             p.vy += (ty - p.y) * SPRING_STIFFNESS
           }
@@ -486,6 +531,20 @@ export default function Hero({ lenisRef, isReady }) {
       pointer.active = true
     }
 
+    const handlePointerDown = (e) => {
+      if (prefersReducedMotion || !isReadyRef.current) return
+      const rect = canvas.getBoundingClientRect()
+      shockwaves.push({
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top,
+        startTime: performance.now(),
+        radius: 0,
+        maxRadius: 340,
+        duration: 650,
+      })
+      playShockwave()
+    }
+
     let resizeTimer = null
     const handleResize = () => {
       window.clearTimeout(resizeTimer)
@@ -520,6 +579,7 @@ export default function Hero({ lenisRef, isReady }) {
 
     canvas.addEventListener('pointermove', handlePointerMove)
     canvas.addEventListener('pointerleave', handlePointerLeave)
+    canvas.addEventListener('pointerdown', handlePointerDown)
     canvas.addEventListener('touchmove', handleTouchMove, { passive: true })
     canvas.addEventListener('touchend', handlePointerLeave)
     window.addEventListener('resize', handleResize)
@@ -532,6 +592,7 @@ export default function Hero({ lenisRef, isReady }) {
       observer.disconnect()
       canvas.removeEventListener('pointermove', handlePointerMove)
       canvas.removeEventListener('pointerleave', handlePointerLeave)
+      canvas.removeEventListener('pointerdown', handlePointerDown)
       canvas.removeEventListener('touchmove', handleTouchMove)
       canvas.removeEventListener('touchend', handlePointerLeave)
       window.removeEventListener('resize', handleResize)
@@ -583,7 +644,7 @@ export default function Hero({ lenisRef, isReady }) {
         {/* Giant Centered Metallic Display Title */}
         <div className="pointer-events-none select-none overflow-hidden px-4 text-center">
           <h1
-            className="text-metallic mx-auto font-sans font-extrabold uppercase tracking-tighter leading-[0.88]"
+            className="text-metallic mx-auto font-display font-black uppercase tracking-tighter leading-[0.88]"
             style={{ fontSize: 'clamp(4.5rem, 15vw, 14rem)' }}
           >
             PORTFOLIO
@@ -602,7 +663,7 @@ export default function Hero({ lenisRef, isReady }) {
                 {profile.roleItalic}
               </span>
             </div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#8a8f98] sm:text-xs">
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#a8aeb8]">
               Navi Mumbai, India &bull; CGPA 8.31 &bull; IIT Madras BS
             </p>
           </div>
@@ -629,7 +690,7 @@ export default function Hero({ lenisRef, isReady }) {
               target="_blank"
               rel="noreferrer"
               aria-label="GitHub profile"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#262626] bg-[#111111] text-[#8a8f98] transition-colors hover:border-white/40 hover:text-white"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#262626] bg-[#111111] text-[#a8aeb8] transition-colors hover:border-white/40 hover:text-white"
             >
               <svg
                 viewBox="0 0 24 24"

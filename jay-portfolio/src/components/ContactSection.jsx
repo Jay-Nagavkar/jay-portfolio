@@ -3,12 +3,12 @@ import { ArrowUpRight, Check, Copy, Download } from 'lucide-react'
 import { profile } from '../data/portfolioData'
 
 const SMOKE_PLUMES = [
-  { baseX: 0.22, baseY: 0.35, radius: 0.42, speedX: 0.00024, speedY: 0.00018, phase: 0.4, color: 'rgba(200, 207, 216, 0.09)' },
-  { baseX: 0.72, baseY: 0.3, radius: 0.46, speedX: 0.00019, speedY: 0.00025, phase: 1.7, color: 'rgba(210, 202, 191, 0.075)' },
-  { baseX: 0.48, baseY: 0.55, radius: 0.5, speedX: 0.00021, speedY: 0.00016, phase: 3.1, color: 'rgba(91, 100, 114, 0.11)' },
-  { baseX: 0.82, baseY: 0.72, radius: 0.4, speedX: 0.00027, speedY: 0.0002, phase: 4.4, color: 'rgba(200, 207, 216, 0.07)' },
-  { baseX: 0.18, baseY: 0.75, radius: 0.44, speedX: 0.00018, speedY: 0.00023, phase: 5.5, color: 'rgba(210, 202, 191, 0.065)' },
-  { baseX: 0.55, baseY: 0.25, radius: 0.38, speedX: 0.00022, speedY: 0.00021, phase: 2.3, color: 'rgba(138, 143, 152, 0.08)' },
+  { baseX: 0.2, baseY: 0.32, radius: 0.46, speedX: 0.00028, speedY: 0.00022, phase: 0.4, color: 'rgba(200, 206, 216, 0.14)' },
+  { baseX: 0.74, baseY: 0.28, radius: 0.5, speedX: 0.00022, speedY: 0.00028, phase: 1.7, color: 'rgba(210, 202, 191, 0.11)' },
+  { baseX: 0.48, baseY: 0.52, radius: 0.54, speedX: 0.00024, speedY: 0.00019, phase: 3.1, color: 'rgba(140, 148, 160, 0.14)' },
+  { baseX: 0.82, baseY: 0.7, radius: 0.44, speedX: 0.0003, speedY: 0.00024, phase: 4.4, color: 'rgba(200, 206, 216, 0.12)' },
+  { baseX: 0.16, baseY: 0.74, radius: 0.46, speedX: 0.00021, speedY: 0.00026, phase: 5.5, color: 'rgba(210, 202, 191, 0.105)' },
+  { baseX: 0.55, baseY: 0.22, radius: 0.42, speedX: 0.00025, speedY: 0.00023, phase: 2.3, color: 'rgba(175, 182, 194, 0.13)' },
 ]
 
 export default function ContactSection({ lenisRef }) {
@@ -218,7 +218,7 @@ export default function ContactSection({ lenisRef }) {
         <canvas
           ref={canvasRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-75"
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-90"
         />
       )}
 
@@ -241,7 +241,7 @@ export default function ContactSection({ lenisRef }) {
         </div>
 
         {/* Giant Display Heading */}
-        <h2 className="font-sans text-5xl font-extrabold uppercase leading-[0.95] tracking-tighter sm:text-7xl md:text-8xl">
+        <h2 className="font-display text-5xl font-black uppercase leading-[0.95] tracking-tighter sm:text-7xl md:text-8xl">
           <span className="text-metallic block">LET&apos;S BUILD</span>
           <span className="block">
             <span className="font-serif font-normal italic lowercase text-[#d2cabf]">
@@ -256,7 +256,7 @@ export default function ContactSection({ lenisRef }) {
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             {/* Left (7 cols) */}
             <div className="lg:col-span-7">
-              <p className="max-w-xl text-base leading-relaxed text-[#9ca3af] sm:text-lg">
+              <p className="max-w-xl text-[15px] leading-relaxed text-[#a8aeb8] sm:text-base">
                 Open to fresher AI/ML Engineer, Data Science, and Full-Stack
                 Software Developer roles in Mumbai / Navi Mumbai or remote.
               </p>
@@ -273,7 +273,7 @@ export default function ContactSection({ lenisRef }) {
                   type="button"
                   aria-label={copied ? 'Email copied to clipboard' : 'Copy email address'}
                   onClick={handleCopyEmail}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#262626] bg-[#141414] px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-wider text-white/85 transition-colors hover:border-white/40 hover:text-white"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#262626] bg-[#141414] px-3.5 py-1.5 font-mono text-xs uppercase tracking-wider text-white/85 transition-colors hover:border-white/40 hover:text-white"
                 >
                   {copied ? (
                     <>
@@ -290,7 +290,7 @@ export default function ContactSection({ lenisRef }) {
               </div>
 
               {/* Direct Phone & Location Meta */}
-              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs uppercase tracking-[0.16em] text-[#8a8f98]">
+              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs uppercase tracking-[0.16em] text-[#a8aeb8]">
                 <span>{profile.phone}</span>
                 <span aria-hidden="true">&bull;</span>
                 <span>{profile.location}</span>

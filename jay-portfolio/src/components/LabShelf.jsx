@@ -122,25 +122,25 @@ export default function LabShelf() {
         {/* Section Header */}
         <div className="mx-auto mb-12 flex w-full max-w-7xl flex-col justify-between gap-6 px-6 md:mb-16 md:flex-row md:items-end">
           <div>
-            <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-[#8a8f98]">
+            <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-[#a8aeb8]">
               04 // BEYOND CODE
             </p>
             <h2 className="leading-none">
-              <span className="text-metallic font-sans text-5xl font-extrabold uppercase tracking-tighter sm:text-6xl md:text-7xl">
+              <span className="text-metallic font-display text-5xl font-black uppercase tracking-tighter sm:text-6xl md:text-7xl">
                 THE
               </span>
-              <span className="ml-3 font-serif text-5xl font-normal italic text-[#9ca3af] sm:text-6xl md:text-7xl">
+              <span className="ml-3 font-serif text-5xl font-normal italic text-[#a8aeb8] sm:text-6xl md:text-7xl">
                 shelf
               </span>
             </h2>
           </div>
 
           <div className="flex flex-col items-start gap-3 md:items-end">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#8a8f98]">
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#a8aeb8]">
               CERTIFICATIONS &bull; LEADERSHIP &bull; HACKATHONS
             </p>
             <div className="flex items-center gap-3">
-              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/80">
+              <span className="font-mono text-xs uppercase tracking-[0.2em] text-white/80">
                 SCROLL TO EXPLORE &rarr;
               </span>
               <span className="font-mono text-xs text-[#d2cabf]">
@@ -167,19 +167,19 @@ export default function LabShelf() {
               return (
                 <article
                   key={`${item.index}-${item.title}`}
-                  className="group flex h-[280px] w-[290px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-[#1f1f1f] bg-[#0f0f0f] p-7 transition-colors duration-300 hover:border-white/30 sm:w-[340px] md:h-[300px] md:w-[370px]"
+                  className="group flex min-h-[240px] w-[290px] shrink-0 snap-start flex-col justify-between gap-8 rounded-2xl border border-[#1f1f1f] bg-[#0f0f0f] p-6 transition-colors duration-300 hover:border-white/30 sm:w-[340px] sm:p-7 md:w-[370px]"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex items-center gap-2.5">
-                      <span className="font-mono text-xs text-[#8a8f98]">
+                      <span className="font-mono text-xs text-[#a8aeb8]">
                         {item.index}
                       </span>
-                      <span className="rounded-full border border-[#1f1f1f] bg-[#050505] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#d2cabf]">
+                      <span className="rounded-full border border-[#1f1f1f] bg-[#050505] px-2.5 py-1 font-mono text-xs uppercase tracking-[0.14em] text-[#d2cabf]">
                         {item.category}
                       </span>
                     </div>
 
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#1f1f1f] bg-[#050505] text-[#8a8f98] transition-colors group-hover:border-white/30 group-hover:text-white">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#1f1f1f] bg-[#050505] text-[#a8aeb8] transition-colors group-hover:border-white/30 group-hover:text-white">
                       <Icon className="h-4 w-4" />
                     </span>
                   </div>
@@ -188,7 +188,7 @@ export default function LabShelf() {
                     <h3 className="font-sans text-lg font-bold leading-snug text-white sm:text-xl">
                       {item.title}
                     </h3>
-                    <p className="mt-3 border-t border-[#1f1f1f] pt-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[#8a8f98]">
+                    <p className="mt-3 border-t border-[#1f1f1f] pt-3 font-mono text-xs uppercase tracking-[0.14em] text-[#a8aeb8]">
                       {item.issuer}
                     </p>
                   </div>

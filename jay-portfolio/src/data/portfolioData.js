@@ -1,10 +1,10 @@
 export const profile = {
   name: "JAY NAGAVKAR",
   fullName: "Jay Jagdish Nagavkar",
-  rolePrefix: "AI/ML & Data Science",
-  roleItalic: "Engineer",
+  rolePrefix: "Software & Full-Stack",
+  roleItalic: "Developer",
   tagline:
-    "AI/ML & Data Science Student | Software Developer | Automation | Data Analytics",
+    "Software Developer | Full-Stack Web & Backend Systems | Applied AI/ML & Automation",
   location: "Airoli, Navi Mumbai, India",
   availability: "AVAILABLE FOR WORK",
   email: "jay.nagavkar@gmail.com",
@@ -24,7 +24,7 @@ export const navLinks = [
 ];
 
 export const introText =
-  "Final-year B.E. AI & Data Science student at University of Mumbai (CGPA 8.31) and BS Data Science candidate at IIT Madras. I build production backend systems, on-device Android ML apps, responsive frontend interfaces, and GenAI automation pipelines—from a 47-API FastAPI + MediaPipe fitness PWA to real-time YOLOv5 computer vision tools.";
+  "Final-year engineering student (CGPA 8.31) and IIT Madras BS candidate focused on building reliable, scalable software. I design and ship full-stack web applications, REST APIs, offline-first PWAs, and Android apps—backed by hands-on frontend engineering at Jio Platforms and production builds ranging from a 47-API FastAPI + MediaPipe platform to real-time YOLOv5 mobile tools.";
 
 export const education = [
   {
@@ -48,7 +48,7 @@ export const experience = [
     company: "Jio Platforms Limited",
     period: "Oct 2026 – Dec 2026",
     description:
-      "Developing responsive web interfaces and reusable UI components with HTML, CSS, JavaScript, React, Angular, Node.js, and collaborative Git workflows.",
+      "Developing responsive web interfaces and reusable UI components with HTML, CSS, JavaScript, TypeScript, React, Angular, Node.js, and collaborative Git workflows.",
   },
   {
     role: "Automation Engineer Intern (Gen AI)",
@@ -83,6 +83,7 @@ export const techStackRows = [
   ],
   [
     "JavaScript",
+    "TypeScript",
     "React",
     "Angular",
     "Node.js",
@@ -115,14 +116,14 @@ export const techStackRows = [
 export const services = [
   {
     index: "01",
-    title: "AI & On-Device Computer Vision",
+    title: "Frontend & Interactive Web UI",
     description:
-      "Real-time edge ML models with YOLOv5, TensorFlow Lite, MediaPipe, and OpenCV achieving 92%–94.5% accuracy and sub-150ms latency.",
+      "Responsive, component-driven web applications and offline-first PWAs built with React, Angular, TypeScript, modern JavaScript, and Tailwind CSS.",
     bullets: [
-      "YOLOv5 & TensorFlow Lite quantization for mobile/edge hardware",
-      "MediaPipe 33-landmark pose & fitness inference in WebAssembly",
-      "OpenCV real-time video pipelines with <150ms audio feedback",
-      "Offline-first on-device diagnostics with zero video egress",
+      "Offline-first PWAs with Service Workers and IndexedDB sync",
+      "Reusable UI component systems in React, Angular, TypeScript, and Tailwind CSS",
+      "Fluid motion choreography with GSAP, ScrollTrigger, and Canvas 2D",
+      "Accessible, zero-overflow responsive layouts across viewports",
     ],
   },
   {
@@ -139,14 +140,14 @@ export const services = [
   },
   {
     index: "03",
-    title: "Frontend & Interactive Web UI",
+    title: "Applied AI & Edge Computer Vision",
     description:
-      "Responsive, component-driven web applications and PWAs built with React, Angular, modern JavaScript, and Tailwind CSS.",
+      "Real-time edge ML models with YOLOv5, TensorFlow Lite, MediaPipe, and OpenCV integrated into production mobile and web apps.",
     bullets: [
-      "Offline-first PWAs with Service Workers and IndexedDB sync",
-      "Reusable UI component systems in React, Angular, and Tailwind CSS",
-      "Fluid motion choreography with GSAP, ScrollTrigger, and Canvas 2D",
-      "Accessible, zero-overflow responsive layouts across viewports",
+      "YOLOv5 & TensorFlow Lite quantization for mobile/edge hardware",
+      "MediaPipe 33-landmark pose & fitness inference in WebAssembly",
+      "OpenCV real-time video pipelines with <150ms audio feedback",
+      "Offline-first on-device diagnostics with zero video egress",
     ],
   },
   {

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { playBrickHit, playPaddleBounce } from '../utils/soundEngine'
 
 const FONT_5X5 = {
   H: [
@@ -109,6 +110,7 @@ export default function BreakoutGame() {
     paddle: { x: 0, y: 0, w: 96, h: 10 },
     ball: { x: 0, y: 0, vx: 0, vy: 0, r: 6, speed: 5.4 },
     keys: { left: false, right: false },
+    combo: 0,
   })
 
   const layoutEntities = useCallback((width, height, resetPositions) => {
@@ -288,6 +290,8 @@ export default function BreakoutGame() {
         const bounceAngle = clampedOffset * (Math.PI * 0.36)
         ball.vx = Math.sin(bounceAngle) * ball.speed
         ball.vy = -Math.cos(bounceAngle) * ball.speed
+        s.combo = 0
+        playPaddleBounce()
       }
 
       // AABB Brick collisions
@@ -321,6 +325,8 @@ export default function BreakoutGame() {
             }
 
             s.score += 10
+            s.combo += 1
+            playBrickHit(s.combo)
             setScore(s.score)
             spawnSparks(b.x + b.w * 0.5, b.y + b.h * 0.5, b.color)
             continue
@@ -519,40 +525,48 @@ export default function BreakoutGame() {
   }, [launchBall, layoutEntities])
 
   return (
-    <section ref={sectionRef} className="mx-auto max-w-6xl px-6 py-20 md:py-28">
+    <section ref={sectionRef} className="mx-auto max-w-6xl px-6 pt-28 pb-20">
       {/* Compact Top Bar */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="mb-1.5 font-mono text-xs uppercase tracking-[0.2em] text-[#8a8f98]">
+          <p className="mb-1.5 font-mono text-xs uppercase tracking-[0.2em] text-[#a8aeb8]">
             05 // INTERACTIVE BREAK
           </p>
-          <h2 className="font-sans text-2xl font-extrabold uppercase tracking-tight text-white sm:text-3xl">
+          <h2 className="font-display text-2xl font-black uppercase tracking-tight text-white sm:text-3xl">
             PLAY{' '}
-            <span className="font-serif font-normal italic lowercase text-[#9ca3af]">
+            <span className="font-serif font-normal italic lowercase text-[#a8aeb8]">
               breakout
             </span>
           </h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-4 font-mono text-xs uppercase tracking-[0.18em]">
-          <span className="text-white/85">
+          <span className="text-white/90">
             SCORE: {String(score).padStart(3, '0')}
           </span>
-          <span className="text-[#8a8f98]">
+          <span className="text-[#a8aeb8]">
             BRICKS: {String(bricksLeft).padStart(2, '0')}
           </span>
           <button
             type="button"
             onClick={resetGame}
-            className="rounded-full border border-[#262626] px-4 py-1.5 font-mono text-xs uppercase text-white/80 transition-colors hover:border-white/50 hover:text-white"
+            className="rounded-full border border-[#262626] px-4 py-1.5 font-mono text-xs uppercase text-white/85 transition-colors hover:border-white/50 hover:text-white"
           >
             RESET
           </button>
         </div>
       </div>
 
-      {/* DPR-Aware Canvas Arena */}
-      <div className="relative aspect-[16/9] min-h-[340px] max-h-[520px] w-full select-none touch-none overflow-hidden rounded-2xl border border-[#1f1f1f] bg-[#080808] sm:aspect-[21/9]">
+      {/* Centered Tagline */}
+      <p className="mb-4 text-center font-mono text-xs tracking-[0.16em] text-[#a8aeb8]">
+        Break it if you can. It still ships.
+      </p>
+
+      {/* Seamless DPR-Aware Canvas Arena */}
+      <div
+        data-cursor-hide="true"
+        className="relative aspect-[16/9] min-h-[340px] max-h-[520px] w-full select-none touch-none overflow-hidden bg-[#050505] sm:aspect-[21/9]"
+      >
         <canvas
           ref={canvasRef}
           aria-label="Playable Hello World pixel brick-breaker game"
@@ -566,7 +580,7 @@ export default function BreakoutGame() {
             onClick={() => {
               if (!reducedMotion) launchBall()
             }}
-            className="pointer-events-auto absolute bottom-12 left-1/2 -translate-x-1/2 rounded-full border border-[#262626] bg-[#050505]/85 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-white/85 backdrop-blur-sm transition-colors hover:border-white/50"
+            className="pointer-events-auto absolute bottom-12 left-1/2 -translate-x-1/2 rounded-full border border-[#262626] bg-[#050505]/90 px-4 py-1.5 font-mono text-xs uppercase tracking-[0.16em] text-white/90 backdrop-blur-sm transition-colors hover:border-white/50"
           >
             {reducedMotion
               ? 'STATIC VIEW • REDUCED MOTION ENABLED'
