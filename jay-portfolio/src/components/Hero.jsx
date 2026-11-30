@@ -1,12 +1,15 @@
 import { useEffect, useRef } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { profile } from '../data/portfolioData'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const REPEL_RADIUS = 90
 const REPEL_STRENGTH = 6.5
-const SPRING_STIFFNESS = 0.075
-const DAMPING = 0.82
+const SPRING_STIFFNESS = 0.068
+const DAMPING = 0.84
 const AMBIENT_COUNT = 60
 
 function drawFallbackPortrait(offCtx, size) {
@@ -103,7 +106,7 @@ function drawFallbackPortrait(offCtx, size) {
   offCtx.ellipse(cx, headY, headRx, headRy, 0, 0, Math.PI * 2)
   offCtx.fill()
 
-  // Subtle hair crown
+  // Hair crown
   offCtx.fillStyle = '#2d323b'
   offCtx.beginPath()
   offCtx.ellipse(
@@ -145,6 +148,16 @@ export default function Hero({ lenisRef, isReady }) {
   const sectionRef = useRef(null)
   const canvasRef = useRef(null)
   const contentRef = useRef(null)
+  const isReadyRef = useRef(Boolean(isReady))
+  const readyTimestampRef = useRef(null)
+  const scrollProgressRef = useRef(0)
+
+  useEffect(() => {
+    isReadyRef.current = Boolean(isReady)
+    if (isReady && readyTimestampRef.current === null) {
+      readyTimestampRef.current = performance.now()
+    }
+  }, [isReady])
 
   useEffect(() => {
     if (!isReady || !contentRef.current) return
@@ -158,13 +171,36 @@ export default function Hero({ lenisRef, isReady }) {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         contentRef.current,
-        { y: 24, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.85, ease: 'power3.out' }
+        { y: 18, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out' }
       )
     }, sectionRef)
 
     return () => ctx.revert()
   }, [isReady])
+
+  // Track Hero scroll progress (0 -> 1) for stardust dispersion
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
+    if (prefersReducedMotion) return undefined
+
+    const st = ScrollTrigger.create({
+      trigger: section,
+      start: 'top top',
+      end: 'bottom top',
+      scrub: true,
+      onUpdate: (self) => {
+        scrollProgressRef.current = self.progress
+      },
+    })
+
+    return () => st.kill()
+  }, [])
 
   useEffect(() => {
     const section = sectionRef.current
@@ -206,7 +242,7 @@ export default function Hero({ lenisRef, isReady }) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
       const isMobile = width < 768
-      const step = isMobile ? 6 : 4
+      const step = isMobile ? 5 : 3
       const offSize = Math.min(width * 0.86, height * 0.86, 540)
       const sampleSize = Math.max(160, Math.floor(offSize))
 
@@ -239,6 +275,8 @@ export default function Hero({ lenisRef, isReady }) {
       const originY = Math.max(16, (height - sampleSize) * 0.42)
 
       const nextParticles = []
+      const readyNow = isReadyRef.current
+
       for (let y = 0; y < sampleSize; y += step) {
         for (let x = 0; x < sampleSize; x += step) {
           const idx = (y * sampleSize + x) * 4
@@ -255,28 +293,46 @@ export default function Hero({ lenisRef, isReady }) {
 
           if (intensity < 0.08) continue
 
-          const px = originX + x
-          const py = originY + y
-          const radius = Math.max(0.75, intensity * (isMobile ? 2.1 : 1.75))
+          // Organic stippled grain jitter (±step * 0.45)
+          const jitterX = (Math.random() - 0.5) * step * 0.9
+          const jitterY = (Math.random() - 0.5) * step * 0.9
+          const ox = originX + x + jitterX
+          const oy = originY + y + jitterY
+
+          // Randomized radius 0.7px to 2.1px scaled by brightness
+          const radius =
+            0.7 + Math.min(1, intensity * (0.75 + Math.random() * 0.5)) * 1.4
           const shade = Math.round(135 + intensity * 120)
-          const alpha = Math.min(0.95, 0.25 + intensity * 0.72)
+          const targetAlpha = Math.min(0.95, 0.25 + intensity * 0.72)
+
+          // Wide horizontally biased explosion vector for scroll stardust
+          const dx = (Math.random() - 0.5) * width * 1.25
+          const dy = (Math.random() - 0.5) * height * 0.85
+
+          // Start scattered across full viewport if preloader hasn't landed yet
+          const startX = prefersReducedMotion || readyNow ? ox : Math.random() * width
+          const startY = prefersReducedMotion || readyNow ? oy : Math.random() * height
 
           nextParticles.push({
-            x: px,
-            y: py,
-            ox: px,
-            oy: py,
+            x: startX,
+            y: startY,
+            ox,
+            oy,
+            dx,
+            dy,
             vx: 0,
             vy: 0,
             r: radius,
-            color: `rgba(${shade},${shade},${shade},${alpha.toFixed(2)})`,
+            shade,
+            targetAlpha,
+            alpha: prefersReducedMotion || readyNow ? targetAlpha : 0,
+            delay: Math.random() * 450,
           })
         }
       }
 
       particles = nextParticles
 
-      // ~60 subtle floating ambient micro-dots in surrounding dark space
       const nextAmbient = []
       for (let i = 0; i < AMBIENT_COUNT; i++) {
         nextAmbient.push({
@@ -291,7 +347,7 @@ export default function Hero({ lenisRef, isReady }) {
       ambientDots = nextAmbient
     }
 
-    const renderFrame = (animate) => {
+    const renderFrame = (animate, now) => {
       ctx.clearRect(0, 0, width, height)
 
       // Ambient micro-dots
@@ -311,13 +367,33 @@ export default function Hero({ lenisRef, isReady }) {
         ctx.fill()
       }
 
-      // Portrait particles with pointer repulsion & spring physics
+      const sp = scrollProgressRef.current
+      const allowRepel = sp < 0.25 && pointer.active
       const radiusSq = REPEL_RADIUS * REPEL_RADIUS
+      const ready = isReadyRef.current
+      const elapsedSinceReady =
+        ready && readyTimestampRef.current !== null
+          ? now - readyTimestampRef.current
+          : 0
+
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i]
 
         if (animate) {
-          if (pointer.active) {
+          if (!ready) {
+            // Keep scattered grains invisible until Preloader finishes
+            p.alpha = 0
+            continue
+          }
+
+          if (elapsedSinceReady >= p.delay) {
+            p.alpha += (p.targetAlpha - p.alpha) * 0.08
+          }
+
+          const tx = p.ox + p.dx * sp
+          const ty = p.oy + p.dy * sp
+
+          if (allowRepel) {
             const dx = p.x - pointer.x
             const dy = p.y - pointer.y
             const distSq = dx * dx + dy * dy
@@ -329,33 +405,38 @@ export default function Hero({ lenisRef, isReady }) {
             }
           }
 
-          p.vx += (p.ox - p.x) * SPRING_STIFFNESS
-          p.vy += (p.oy - p.y) * SPRING_STIFFNESS
+          if (elapsedSinceReady >= p.delay) {
+            p.vx += (tx - p.x) * SPRING_STIFFNESS
+            p.vy += (ty - p.y) * SPRING_STIFFNESS
+          }
+
           p.vx *= DAMPING
           p.vy *= DAMPING
           p.x += p.vx
           p.y += p.vy
         }
 
-        ctx.fillStyle = p.color
+        if (p.alpha <= 0.01) continue
+
+        ctx.fillStyle = `rgba(${p.shade},${p.shade},${p.shade},${p.alpha.toFixed(2)})`
         ctx.beginPath()
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
         ctx.fill()
       }
     }
 
-    const tick = () => {
+    const tick = (now) => {
       if (disposed || !isInView) {
         rafId = null
         return
       }
-      renderFrame(true)
+      renderFrame(true, now)
       rafId = window.requestAnimationFrame(tick)
     }
 
     const startLoop = () => {
       if (prefersReducedMotion) {
-        renderFrame(false)
+        renderFrame(false, performance.now())
         return
       }
       if (rafId === null && isInView && !disposed) {
@@ -370,7 +451,6 @@ export default function Hero({ lenisRef, isReady }) {
       }
     }
 
-    // Load /portrait.png or fall back to procedural bust silhouette
     const img = new Image()
     img.onload = () => {
       if (disposed) return
@@ -412,7 +492,7 @@ export default function Hero({ lenisRef, isReady }) {
       resizeTimer = window.setTimeout(() => {
         if (disposed) return
         buildParticles()
-        if (prefersReducedMotion) renderFrame(false)
+        if (prefersReducedMotion) renderFrame(false, performance.now())
       }, 120)
     }
 
@@ -489,10 +569,7 @@ export default function Hero({ lenisRef, isReady }) {
       </div>
 
       {/* Foreground Typography & Bottom Bar */}
-      <div
-        ref={contentRef}
-        className="relative z-10 w-full pt-24"
-      >
+      <div ref={contentRef} className="relative z-10 w-full pt-24">
         {/* Giant Centered Metallic Display Title */}
         <div className="pointer-events-none select-none overflow-hidden px-4 text-center">
           <h1

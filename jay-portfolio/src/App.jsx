@@ -3,24 +3,15 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import Hero from './components/Hero'
+import IntroSection from './components/IntroSection'
 import Navbar from './components/Navbar'
 import Preloader from './components/Preloader'
+import ServicesAccordion from './components/ServicesAccordion'
+import TechMarquee from './components/TechMarquee'
 
 gsap.registerPlugin(ScrollTrigger)
 
 const placeholderSections = [
-  {
-    id: 'about',
-    index: '01',
-    label: 'ABOUT & TECH STACK',
-    note: 'Day 3: Intro narrative & 3-row tech stack marquee.',
-  },
-  {
-    id: 'services',
-    index: '02',
-    label: 'SERVICES',
-    note: 'Day 3: Interactive stone-panel (#d2cabf) accordion.',
-  },
   {
     id: 'projects',
     index: '03',
@@ -96,8 +87,11 @@ export default function App() {
 
       <main>
         <Hero lenisRef={lenisRef} isReady={preloaderDone} />
+        <IntroSection />
+        <TechMarquee />
+        <ServicesAccordion lenisRef={lenisRef} />
 
-        {/* Placeholder Sections for Days 3–6 */}
+        {/* Placeholder Sections for Days 4–6 */}
         {placeholderSections.map((section) => (
           <section
             key={section.id}
