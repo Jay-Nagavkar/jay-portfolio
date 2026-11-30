@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import Hero from './components/Hero'
 import IntroSection from './components/IntroSection'
+import LabShelf from './components/LabShelf'
 import Navbar from './components/Navbar'
 import Preloader from './components/Preloader'
 import ProjectsSection from './components/ProjectsSection'
@@ -13,12 +14,6 @@ import TechMarquee from './components/TechMarquee'
 gsap.registerPlugin(ScrollTrigger)
 
 const placeholderSections = [
-  {
-    id: 'lab',
-    index: '04',
-    label: 'INTERACTIVE LAB',
-    note: 'Day 5–6: HTML5 Canvas 2D Breakout mini-game.',
-  },
   {
     id: 'contact',
     index: '05',
@@ -86,8 +81,9 @@ export default function App() {
         <TechMarquee />
         <ServicesAccordion lenisRef={lenisRef} />
         <ProjectsSection />
+        <LabShelf />
 
-        {/* Placeholder Sections for Days 5–6 */}
+        {/* Placeholder Section for Day 6 */}
         {placeholderSections.map((section) => (
           <section
             key={section.id}
