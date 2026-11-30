@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
+import Hero from './components/Hero'
 import Navbar from './components/Navbar'
-import { profile } from './data/portfolioData'
+import Preloader from './components/Preloader'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -12,25 +13,25 @@ const placeholderSections = [
     id: 'about',
     index: '01',
     label: 'ABOUT & TECH STACK',
-    note: 'Day 2–3: Intro narrative & 3-row tech stack marquee.',
+    note: 'Day 3: Intro narrative & 3-row tech stack marquee.',
   },
   {
     id: 'services',
     index: '02',
     label: 'SERVICES',
-    note: 'Day 4: Interactive stone-panel (#d2cabf) accordion.',
+    note: 'Day 3: Interactive stone-panel (#d2cabf) accordion.',
   },
   {
     id: 'projects',
     index: '03',
     label: 'SELECTED PROJECTS',
-    note: 'Day 5: Flagship AI & full-stack showcase with device mockups.',
+    note: 'Day 4: Flagship AI & full-stack showcase with device mockups.',
   },
   {
     id: 'lab',
     index: '04',
     label: 'INTERACTIVE LAB',
-    note: 'Day 6: HTML5 Canvas 2D Breakout mini-game.',
+    note: 'Day 5–6: HTML5 Canvas 2D Breakout mini-game.',
   },
   {
     id: 'contact',
@@ -42,6 +43,11 @@ const placeholderSections = [
 
 export default function App() {
   const lenisRef = useRef(null)
+  const [preloaderDone, setPreloaderDone] = useState(false)
+
+  const handlePreloaderComplete = useCallback(() => {
+    setPreloaderDone(true)
+  }, [])
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
@@ -59,6 +65,7 @@ export default function App() {
     })
 
     lenisRef.current = lenis
+    lenis.stop()
     lenis.on('scroll', ScrollTrigger.update)
 
     const updateLenis = (time) => {
@@ -75,43 +82,22 @@ export default function App() {
     }
   }, [])
 
+  useEffect(() => {
+    if (preloaderDone && lenisRef.current) {
+      lenisRef.current.start()
+      ScrollTrigger.refresh()
+    }
+  }, [preloaderDone])
+
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-[#050505] text-white">
+      <Preloader onComplete={handlePreloaderComplete} />
       <Navbar lenisRef={lenisRef} />
 
-      <main className="pt-16">
-        {/* Hero Placeholder (#home) with Typography & Metallic Gradient Preview */}
-        <section
-          id="home"
-          className="relative flex min-h-[calc(100vh-4rem)] flex-col justify-between border-b border-[#1f1f1f] px-6 py-12 lg:px-10 lg:py-16"
-        >
-          <div className="mx-auto flex w-full max-w-7xl items-center justify-between font-mono text-xs uppercase tracking-[0.2em] text-[#8a8f98]">
-            <span>{profile.location}</span>
-            <span className="inline-flex items-center gap-2 text-white">
-              <span className="h-2 w-2 rounded-full bg-emerald-400" />
-              {profile.availability}
-            </span>
-          </div>
+      <main>
+        <Hero lenisRef={lenisRef} isReady={preloaderDone} />
 
-          <div className="mx-auto my-auto w-full max-w-7xl py-16">
-            <p className="mb-4 font-mono text-xs uppercase tracking-[0.25em] text-[#8a8f98]">
-              DAY 1 SCAFFOLD &bull; DESIGN TOKENS &amp; SMOOTH SCROLL
-            </p>
-            <h1 className="font-sans text-5xl font-extrabold uppercase leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">
-              <span className="text-metallic block">{profile.rolePrefix}</span>
-              <span className="font-serif text-6xl font-normal italic lowercase tracking-normal text-white sm:text-8xl lg:text-9xl">
-                {profile.roleItalic}
-              </span>
-            </h1>
-          </div>
-
-          <div className="mx-auto flex w-full max-w-7xl items-center justify-between font-mono text-xs uppercase tracking-[0.2em] text-[#8a8f98]">
-            <span>SCROLL TO EXPLORE</span>
-            <span>{profile.name}</span>
-          </div>
-        </section>
-
-        {/* Placeholder Sections for Days 2–6 */}
+        {/* Placeholder Sections for Days 3–6 */}
         {placeholderSections.map((section) => (
           <section
             key={section.id}
