@@ -10,7 +10,7 @@ const TITLE_MAP = {
   '01': { main: 'KHEL', italic: 'setu', line2: 'AI FITNESS PWA' },
   '02': { main: 'BLIND', italic: 'vision', line2: 'OBJECT DETECTION' },
   '03': { main: 'CROP', italic: 'disease', line2: 'DIAGNOSTICS AI' },
-  '04': { main: 'TREKKING', italic: '& web', line2: 'PLATFORM & PVNP-ENG' },
+  '04': { main: 'TREKKING', italic: 'platform', line2: 'IITM FULL-STACK' },
 }
 
 function GithubIcon({ className = 'h-3.5 w-3.5' }) {
@@ -224,7 +224,7 @@ function ProjectMockup({ index }) {
     )
   }
 
-  // 04 TREKKING & pvnp-eng (laptop mockup)
+  // 04 TREKKING management (laptop mockup)
   return (
     <LaptopFrame>
       <div className="grid h-full w-full grid-cols-12">
@@ -253,23 +253,23 @@ function ProjectMockup({ index }) {
           </div>
         </div>
 
-        {/* Right: Light Corporate Engineering Site (pvnp-eng.com) */}
+        {/* Right: Trail Catalog & Role Auth Console */}
         <div className="col-span-6 flex flex-col justify-between bg-[#f4f3ef] p-3 text-left text-[#0a0a0a]">
           <div>
             <span className="font-mono text-[7px] uppercase tracking-widest text-neutral-500">
-              PVNP-ENG.COM
+              TRAIL CATALOG
             </span>
             <p className="mt-2 font-sans text-[11px] font-extrabold leading-tight">
-              Industrial Engineering Portal
+              Role-Based Trekking Portal
             </p>
           </div>
           <div className="space-y-1.5">
             <div className="h-6 rounded border border-neutral-300 bg-white px-2 py-1 font-mono text-[7px] text-neutral-700">
-              Live SEO &bull; DNS Configured
+              Werkzeug Auth &bull; SQLite
             </div>
             <div className="flex items-center justify-between font-mono text-[7px] text-neutral-600">
-              <span>PRODUCTION</span>
-              <span>200 OK</span>
+              <span>ADMIN / USER</span>
+              <span>VERIFIED</span>
             </div>
           </div>
         </div>

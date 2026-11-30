@@ -403,7 +403,7 @@ export default function BreakoutGame() {
     }
 
     const tick = () => {
-      if (disposed || !isInView) {
+      if (disposed || !isInView || document.hidden) {
         rafId = null
         return
       }
@@ -417,7 +417,7 @@ export default function BreakoutGame() {
         render()
         return
       }
-      if (rafId === null && isInView && !disposed) {
+      if (rafId === null && isInView && !document.hidden && !disposed) {
         rafId = window.requestAnimationFrame(tick)
       }
     }
@@ -487,11 +487,20 @@ export default function BreakoutGame() {
     )
     intersectionObserver.observe(section)
 
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopLoop()
+      } else if (isInView) {
+        startLoop()
+      }
+    }
+
     canvas.addEventListener('pointermove', handlePointerMove)
     canvas.addEventListener('touchmove', handleTouchMove, { passive: true })
     canvas.addEventListener('pointerdown', handlePointerDown)
     window.addEventListener('keydown', handleKeyDown)
     window.addEventListener('keyup', handleKeyUp)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
 
     startLoop()
 
@@ -505,6 +514,7 @@ export default function BreakoutGame() {
       canvas.removeEventListener('pointerdown', handlePointerDown)
       window.removeEventListener('keydown', handleKeyDown)
       window.removeEventListener('keyup', handleKeyUp)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
   }, [launchBall, layoutEntities])
 

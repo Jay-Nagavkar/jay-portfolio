@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Check, Copy } from 'lucide-react'
+import { ArrowUpRight, Check, Copy, Download } from 'lucide-react'
 import { profile } from '../data/portfolioData'
 
 const SMOKE_PLUMES = [
@@ -53,7 +53,7 @@ export default function ContactSection({ lenisRef }) {
       const rect = section.getBoundingClientRect()
       width = Math.max(1, Math.floor(rect.width))
       height = Math.max(1, Math.floor(rect.height))
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      dpr = Math.min(window.devicePixelRatio || 1, 2)
       canvas.width = Math.floor(width * dpr)
       canvas.height = Math.floor(height * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -94,7 +94,7 @@ export default function ContactSection({ lenisRef }) {
     }
 
     const tick = (now) => {
-      if (disposed || !isInView) {
+      if (disposed || !isInView || document.hidden) {
         rafId = null
         return
       }
@@ -103,7 +103,7 @@ export default function ContactSection({ lenisRef }) {
     }
 
     const startLoop = () => {
-      if (rafId === null && isInView && !disposed) {
+      if (rafId === null && isInView && !document.hidden && !disposed) {
         rafId = window.requestAnimationFrame(tick)
       }
     }
@@ -139,7 +139,16 @@ export default function ContactSection({ lenisRef }) {
     )
     intersectionObserver.observe(section)
 
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopLoop()
+      } else if (isInView) {
+        startLoop()
+      }
+    }
+
     section.addEventListener('mousemove', handleMouseMove)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
     startLoop()
 
     return () => {
@@ -148,6 +157,7 @@ export default function ContactSection({ lenisRef }) {
       resizeObserver.disconnect()
       intersectionObserver.disconnect()
       section.removeEventListener('mousemove', handleMouseMove)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
   }, [])
 
@@ -181,8 +191,12 @@ export default function ContactSection({ lenisRef }) {
     { label: 'GitHub', href: profile.github },
     { label: 'LinkedIn', href: profile.linkedin },
     { label: 'LeetCode', href: profile.leetcode },
-    { label: 'Client Work (pvnp-eng.com)', href: profile.clientSite },
-  ]
+  ].filter(
+    (item) =>
+      Boolean(item.href) &&
+      !item.href.endsWith('linkedin.com/in/') &&
+      !item.href.endsWith('leetcode.com/')
+  )
 
   return (
     <section
@@ -257,6 +271,7 @@ export default function ContactSection({ lenisRef }) {
                 </a>
                 <button
                   type="button"
+                  aria-label={copied ? 'Email copied to clipboard' : 'Copy email address'}
                   onClick={handleCopyEmail}
                   className="inline-flex items-center gap-1.5 rounded-full border border-[#262626] bg-[#141414] px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-wider text-white/85 transition-colors hover:border-white/40 hover:text-white"
                 >
@@ -284,13 +299,24 @@ export default function ContactSection({ lenisRef }) {
 
             {/* Right (5 cols) */}
             <div className="flex flex-col gap-3 lg:col-span-5">
-              <a
-                href={`mailto:${profile.email}`}
-                className="flex items-center justify-between rounded-xl bg-white px-5 py-3.5 text-sm font-semibold text-[#050505] transition-colors hover:bg-neutral-200"
-              >
-                <span>Send an Email</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </a>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
+                <a
+                  href={`mailto:${profile.email}`}
+                  className="flex items-center justify-between rounded-xl bg-white px-5 py-3.5 text-sm font-semibold text-[#050505] transition-colors hover:bg-neutral-200"
+                >
+                  <span>Send an Email</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </a>
+
+                <a
+                  href="/Resume.pdf"
+                  download="Jay_Nagavkar_Resume.pdf"
+                  className="flex items-center justify-between rounded-xl border border-[#2e2e2e] bg-[#161616] px-5 py-3.5 text-sm font-medium text-white transition-colors hover:border-white/50"
+                >
+                  <span>Download Resume</span>
+                  <Download className="h-4 w-4 text-[#d2cabf]" />
+                </a>
+              </div>
 
               {socialLinks.map((item) => (
                 <a
